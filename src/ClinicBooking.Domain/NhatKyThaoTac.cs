@@ -1,6 +1,6 @@
 namespace ClinicBooking.Domain;
 
-public sealed partial class NhatKyThaoTac
+public sealed class NhatKyThaoTac
 {
     public int maNhatKy { get; set; }
     public int maTaiKhoan { get; set; }
@@ -10,4 +10,9 @@ public sealed partial class NhatKyThaoTac
     public string maDoiTuong { get; set; } = string.Empty;
     public string? chiTiet { get; set; }
     public string? maYeuCau { get; set; }
+
+    public static NhatKyThaoTac tao(TaiKhoan nguoi,string thaoTac,string maDoiTuong) =>
+        new() {maTaiKhoan=nguoi.maTaiKhoan,thaoTac=thaoTac,maDoiTuong=maDoiTuong,thoiDiem=DateTime.UtcNow};
+
+    public bool khopYeuCau(string ma) => maYeuCau!=null && maYeuCau==ma;
 }

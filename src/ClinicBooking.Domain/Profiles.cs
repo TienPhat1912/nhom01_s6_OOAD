@@ -1,4 +1,3 @@
-using System.Data;
 using System.Net.Mail;
 
 namespace ClinicBooking.Domain;
@@ -32,48 +31,4 @@ public static class Audit
         log.loaiDoiTuong=kind; log.chiTiet=details; log.thoiDiem=d.UtcNow;
         d.Query("LogWrite",("account",user),("op",log.thaoTac),("kind",kind),("result",id),("payload",details),("request",null),("now",log.thoiDiem));
     }
-}
-public sealed partial class NhatKyThaoTac
-{
-    public static NhatKyThaoTac tao(TaiKhoan nguoi,string thaoTac,string maDoiTuong) =>
-        new() {maTaiKhoan=nguoi.maTaiKhoan,thaoTac=thaoTac,maDoiTuong=maDoiTuong,thoiDiem=DateTime.UtcNow};
-    public bool khopYeuCau(string ma) => maYeuCau!=null && maYeuCau==ma;
-}
-public sealed partial class BenhNhan
-{
-    public void capNhatHoTen(string hoTen) => this.hoTen=hoTen.Trim();
-    public void capNhatNgaySinh(DateOnly? ngaySinh) => this.ngaySinh=ngaySinh;
-}
-public sealed partial class TaiKhoan
-{
-    public void capNhatLienHe(string? email,string? sdt)
-    {
-        this.email=string.IsNullOrWhiteSpace(email)?null:email.Trim();
-        soDienThoai=string.IsNullOrWhiteSpace(sdt)?null:sdt.Trim();
-    }
-    public void doiMatKhau(string bamMoi) => matKhauBam=bamMoi;
-    public void ganVaiTro(VaiTro vaiTro) => maVaiTro=vaiTro.maVaiTro;
-    public void ngungHoatDong() => dangHoatDong=false;
-    public static bool kiemTraTonTai(IClinicData d,string username) => d.Query("AccountByLogin",("login",username.Trim().ToLowerInvariant())).Rows.Count>0;
-    public static int taoTaiKhoan(IClinicData d,string login,string hash,string role,PersonalInfo info) =>
-        d.Query("AddAccount",("role",role),("login",login.Trim().ToLowerInvariant()),("hash",hash),("name",info.Name.Trim()),("email",info.Email),("phone",info.Phone)).Rows[0].Field<int>("MaTaiKhoan");
-    public static DataRow layHoSoCaNhan(IClinicData d,int account) => d.Query("Profile",("account",account)).First() ?? throw new InvalidOperationException("Không tìm thấy hồ sơ.");
-    public static void capNhatThongTinCaNhan(IClinicData d,int account,PersonalInfo info)
-    {
-        var model=new TaiKhoan {maTaiKhoan=account}; model.capNhatLienHe(info.Email,info.Phone);
-        var patient=new BenhNhan(); patient.capNhatHoTen(info.Name); patient.capNhatNgaySinh(info.Birth);
-        d.Query("UpdateProfile",("account",account),("name",patient.hoTen),("email",model.email),("phone",model.soDienThoai),("birth",patient.ngaySinh));
-    }
-    public static bool kiemTraMatKhauHienTai(IClinicData d,int account,string current) =>
-        d.VerifyPassword(current,d.Query("CurrentPassword",("account",account)).Rows[0].Field<string>("MatKhauBam")!);
-    public static void doiThongTinXacThucAnToan(IClinicData d,int account,string password)
-    {
-        var model=new TaiKhoan(); model.doiMatKhau(d.HashPassword(password));
-        d.Query("UpdatePassword",("account",account),("hash",model.matKhauBam));
-    }
-}
-public static class HoSoBenhNhan
-{
-    public static int taoHoSoBenhNhan(IClinicData d,int account,PersonalInfo info) =>
-        d.Query("AddPatient",("account",account),("name",info.Name.Trim()),("birth",info.Birth)).Rows[0].Field<int>("MaBenhNhan");
 }

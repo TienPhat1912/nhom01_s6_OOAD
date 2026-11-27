@@ -20,6 +20,10 @@ Cập nhật file này cùng mỗi task. Các dòng khởi tạo chờ kiểm tr
 
 ## Nhật ký phiên
 
+- Đã tách `HoSoBenhNhan` và `PhienDangNhap` thành hai file riêng trong Domain. Cùng với `LichLamViec`, cả ba entity bổ sung từ Chương 4 đều tra được theo tên file. Build 0 cảnh báo, 0 lỗi, đối chiếu 213 phương thức có nơi dùng, SQL 21/21 đạt. Kịch bản WinForms T07 đạt đăng ký, thử trùng, cập nhật hồ sơ, đổi mật khẩu và đăng nhập lại. [Bảng đối chiếu cho Chương 5](../docs/design-to-code.md).
+
+- Đã gom 14 lớp dữ liệu Chương 5 và lớp tổng hợp `LichLamViec` vào các file cùng tên. Đối chiếu sau khi gom đạt 76 thuộc tính, 37 phương thức Chương 5 và 213 phương thức có nơi dùng trong ứng dụng. Build 0 cảnh báo, 0 lỗi. xUnit đạt 21/21 với SQL Server Compose. [Vị trí khai báo và nơi gọi](../docs/design-to-code.md).
+
 - Task đang làm và phạm vi.
 - UC/BR, tên chính xác của lớp/phương thức và message/nhánh trong ảnh đã có vị trí code và test ở `docs/design-to-code.md`. Ghi phần còn thiếu hoặc đang chờ nhóm xác nhận.
 - File và entry point đã thay đổi.

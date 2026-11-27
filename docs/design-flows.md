@@ -1,5 +1,7 @@
 # Đối chiếu 28 sơ đồ tuần tự
 
+Tra phương thức của sơ đồ lớp Chương 5 theo thứ tự trong báo cáo tại [bảng 14 lớp và vị trí khai báo](design-to-code.md).
+
 Số ở cột đầu là message của §4.2. Số ảnh là số tài nguyên PNG nhúng trong báo cáo. Các nhánh bên dưới dùng mã của chương 3. Nhánh bị từ chối khi ghi kết thúc giao dịch trước commit. Các thao tác đọc, đề xuất và bỏ xác nhận giữ dữ liệu đã lưu. Xem vị trí khai báo và các lời gọi C# trong [bảng phương thức](design-symbols.md).
 
 ## UC01 · Đăng ký tài khoản

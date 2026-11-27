@@ -10,14 +10,13 @@ public interface IClinicStore
     T Write<T>(Func<IClinicData,T> action);
 }
 
-public sealed record SessionTicket(Guid Token, string DisplayName, string Role);
 public sealed record AccessScope(int AccountId,string Role,int? PatientId,string? DoctorId);
 
-public sealed class SessionRegistry(TimeProvider clock, TimeSpan lifetime)
+public sealed class SessionRegistry(TimeProvider clock, TimeSpan lifetime) : ISessionIssuer
 {
     private readonly ConcurrentDictionary<Guid,(int Account,string Role,DateTimeOffset Expires)> sessions = new();
 
-    internal SessionTicket Issue(TaiKhoan account)
+    SessionTicket ISessionIssuer.Issue(TaiKhoan account)
     {
         var ticket = new SessionTicket(Guid.NewGuid(),account.tenHienThi,account.maVaiTro);
         sessions[ticket.Token] = (account.maTaiKhoan,account.maVaiTro,clock.GetUtcNow()+lifetime);
@@ -44,11 +43,6 @@ public sealed class SessionRegistry(TimeProvider clock, TimeSpan lifetime)
             throw new UnauthorizedAccessException("Bạn không có quyền thực hiện thao tác này.");
         return new(session.Account,session.Role,row.Field<int?>("MaBenhNhan"),row.Field<string>("MaBacSi"));
     }
-}
-
-public static class PhienDangNhap
-{
-    internal static SessionTicket thietLapPhien(SessionRegistry sessions,TaiKhoan account) => sessions.Issue(account);
 }
 
 public sealed class DieuKhienDangNhap(IClinicStore store,SessionRegistry sessions)

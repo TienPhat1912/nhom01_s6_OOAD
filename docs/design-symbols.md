@@ -4,43 +4,43 @@
 
 | Lớp và phương thức | Khai báo | Nơi dùng trong ứng dụng |
 | --- | --- | --- |
-| `BacSi.capNhatGioiThieu` | [Catalogs.cs L36](../src/ClinicBooking.Domain/Catalogs.cs#L36) | [Catalogs.cs L56](../src/ClinicBooking.Domain/Catalogs.cs#L56) |
-| `BacSi.capNhatVaNgungSinhCaNeuNgungHoatDong` | [Catalogs.cs L53](../src/ClinicBooking.Domain/Catalogs.cs#L53) | [BacSiManagement.cs L23](../src/ClinicBooking.Application/BacSiManagement.cs#L23) |
-| `BacSi.chuyenChuyenKhoa` | [Catalogs.cs L37](../src/ClinicBooking.Domain/Catalogs.cs#L37) | [Catalogs.cs L56](../src/ClinicBooking.Domain/Catalogs.cs#L56) |
-| `BacSi.kiemTraBacSiVaChuyenKhoaHoatDong` | [WorkSchedule.cs L73](../src/ClinicBooking.Domain/WorkSchedule.cs#L73) | [ScheduleEngine.cs L227](../src/ClinicBooking.Domain/ScheduleEngine.cs#L227), [ScheduleOperations.cs L12](../src/ClinicBooking.Domain/ScheduleOperations.cs#L12), [Schedules.cs L28](../src/ClinicBooking.Application/Schedules.cs#L28) |
-| `BacSi.kiemTraHoSoBacSiTuongUng` | [AccountManagement.cs L31](../src/ClinicBooking.Domain/AccountManagement.cs#L31) | [AccountManagement.cs L42](../src/ClinicBooking.Application/AccountManagement.cs#L42) |
-| `BacSi.kiemTraHoSoBacSiVaLienKetTaiKhoan` | [AccountManagement.cs L26](../src/ClinicBooking.Domain/AccountManagement.cs#L26) | [AccountManagement.cs L36](../src/ClinicBooking.Application/AccountManagement.cs#L36) |
-| `BacSi.kiemTraHoatDongBacSiVaKhoa` | [Booking.cs L11](../src/ClinicBooking.Domain/Booking.cs#L11) | [Booking.cs L11](../src/ClinicBooking.Application/Booking.cs#L11) |
-| `BacSi.kiemTraMaBacSiDuyNhat` | [Catalogs.cs L39](../src/ClinicBooking.Domain/Catalogs.cs#L39) | [BacSiManagement.cs L33](../src/ClinicBooking.Application/BacSiManagement.cs#L33) |
-| `BacSi.kiemTraThongTinVaChuyenKhoa` | [Catalogs.cs L45](../src/ClinicBooking.Domain/Catalogs.cs#L45) | [BacSiManagement.cs L40](../src/ClinicBooking.Application/BacSiManagement.cs#L40) |
-| `BacSi.layBacSiHoatDong` | [Lookup.cs L17](../src/ClinicBooking.Domain/Lookup.cs#L17) | [Lookup.cs L23](../src/ClinicBooking.Application/Lookup.cs#L23) |
-| `BacSi.layThongTinCongKhai` | [Lookup.cs L21](../src/ClinicBooking.Domain/Lookup.cs#L21) | [Lookup.cs L37](../src/ClinicBooking.Application/Lookup.cs#L37) |
-| `BacSi.layThongTinHoSoHienTai` | [Catalogs.cs L40](../src/ClinicBooking.Domain/Catalogs.cs#L40) | [BacSiManagement.cs L9](../src/ClinicBooking.Application/BacSiManagement.cs#L9), [BacSiManagement.cs L39](../src/ClinicBooking.Application/BacSiManagement.cs#L39) |
-| `BacSi.layTrangThaiHienTai` | [Lookup.cs L20](../src/ClinicBooking.Domain/Lookup.cs#L20) | [Catalogs.cs L39](../src/ClinicBooking.Domain/Catalogs.cs#L39), [Catalogs.cs L42](../src/ClinicBooking.Domain/Catalogs.cs#L42), [WorkSchedule.cs L75](../src/ClinicBooking.Domain/WorkSchedule.cs#L75), [Lookup.cs L28](../src/ClinicBooking.Application/Lookup.cs#L28) |
-| `BacSi.ngungHoatDong` | [Catalogs.cs L38](../src/ClinicBooking.Domain/Catalogs.cs#L38) | [Catalogs.cs L57](../src/ClinicBooking.Domain/Catalogs.cs#L57) |
-| `BacSi.taoHoSoBacSi` | [Catalogs.cs L51](../src/ClinicBooking.Domain/Catalogs.cs#L51) | [BacSiManagement.cs L15](../src/ClinicBooking.Application/BacSiManagement.cs#L15) |
-| `BacSi.timBacSiTheoChuyenKhoa` | [Lookup.cs L18](../src/ClinicBooking.Domain/Lookup.cs#L18) | [Lookup.cs L25](../src/ClinicBooking.Application/Lookup.cs#L25) |
-| `BacSi.xacDinhQuyTacVaCaTheoNgayLienQuan` | [Catalogs.cs L50](../src/ClinicBooking.Domain/Catalogs.cs#L50) | [BacSiManagement.cs L41](../src/ClinicBooking.Application/BacSiManagement.cs#L41) |
-| `BenhNhan.capNhatHoTen` | [Profiles.cs L44](../src/ClinicBooking.Domain/Profiles.cs#L44) | [Profiles.cs L64](../src/ClinicBooking.Domain/Profiles.cs#L64) |
-| `BenhNhan.capNhatNgaySinh` | [Profiles.cs L45](../src/ClinicBooking.Domain/Profiles.cs#L45) | [Profiles.cs L64](../src/ClinicBooking.Domain/Profiles.cs#L64) |
-| `CaTheoNgay.danhDauChinhRieng` | [WorkSchedule.cs L47](../src/ClinicBooking.Domain/WorkSchedule.cs#L47) | [ScheduleEngine.cs L284](../src/ClinicBooking.Domain/ScheduleEngine.cs#L284) |
-| `CaTheoNgay.dong` | [WorkSchedule.cs L45](../src/ClinicBooking.Domain/WorkSchedule.cs#L45) | [ScheduleEngine.cs L285](../src/ClinicBooking.Domain/ScheduleEngine.cs#L285) |
-| `CaTheoNgay.moLai` | [WorkSchedule.cs L46](../src/ClinicBooking.Domain/WorkSchedule.cs#L46) | [ScheduleEngine.cs L285](../src/ClinicBooking.Domain/ScheduleEngine.cs#L285) |
-| `CaTheoNgay.themKhungGio` | [WorkSchedule.cs L39](../src/ClinicBooking.Domain/WorkSchedule.cs#L39) | [ScheduleEngine.cs L273](../src/ClinicBooking.Domain/ScheduleEngine.cs#L273) |
-| `ChuyenKhoa.capNhatThongTin` | [Catalogs.cs L64](../src/ClinicBooking.Domain/Catalogs.cs#L64) | [Catalogs.cs L79](../src/ClinicBooking.Domain/Catalogs.cs#L79) |
-| `ChuyenKhoa.capNhatVaNgungSinhCaNeuNgungHoatDong` | [Catalogs.cs L76](../src/ClinicBooking.Domain/Catalogs.cs#L76) | [ChuyenKhoaManagement.cs L23](../src/ClinicBooking.Application/ChuyenKhoaManagement.cs#L23) |
-| `ChuyenKhoa.kiemTraChuyenKhoaHoatDong` | [Catalogs.cs L66](../src/ClinicBooking.Domain/Catalogs.cs#L66) | [Catalogs.cs L48](../src/ClinicBooking.Domain/Catalogs.cs#L48), [BacSiManagement.cs L34](../src/ClinicBooking.Application/BacSiManagement.cs#L34) |
-| `ChuyenKhoa.kiemTraHoatDong` | [Lookup.cs L11](../src/ClinicBooking.Domain/Lookup.cs#L11) | [WorkSchedule.cs L76](../src/ClinicBooking.Domain/WorkSchedule.cs#L76), [Lookup.cs L29](../src/ClinicBooking.Application/Lookup.cs#L29) |
-| `ChuyenKhoa.kiemTraMaChuyenKhoaDuyNhat` | [Catalogs.cs L67](../src/ClinicBooking.Domain/Catalogs.cs#L67) | [ChuyenKhoaManagement.cs L33](../src/ClinicBooking.Application/ChuyenKhoaManagement.cs#L33) |
-| `ChuyenKhoa.kiemTraTrangThaiHienTai` | [Lookup.cs L9](../src/ClinicBooking.Domain/Lookup.cs#L9) | [Catalogs.cs L66](../src/ClinicBooking.Domain/Catalogs.cs#L66), [Lookup.cs L11](../src/ClinicBooking.Domain/Lookup.cs#L11), [Lookup.cs L12](../src/ClinicBooking.Application/Lookup.cs#L12) |
-| `ChuyenKhoa.layChuyenKhoaHoatDong` | [Lookup.cs L7](../src/ClinicBooking.Domain/Lookup.cs#L7) | [Lookup.cs L8](../src/ClinicBooking.Application/Lookup.cs#L8), [Lookup.cs L23](../src/ClinicBooking.Application/Lookup.cs#L23) |
-| `ChuyenKhoa.layThongTinChuyenKhoa` | [Lookup.cs L12](../src/ClinicBooking.Domain/Lookup.cs#L12) | [Catalogs.cs L67](../src/ClinicBooking.Domain/Catalogs.cs#L67), [Catalogs.cs L71](../src/ClinicBooking.Domain/Catalogs.cs#L71), [Lookup.cs L39](../src/ClinicBooking.Application/Lookup.cs#L39) |
-| `ChuyenKhoa.layThongTinHienTai` | [Catalogs.cs L69](../src/ClinicBooking.Domain/Catalogs.cs#L69) | [ChuyenKhoaManagement.cs L9](../src/ClinicBooking.Application/ChuyenKhoaManagement.cs#L9), [ChuyenKhoaManagement.cs L39](../src/ClinicBooking.Application/ChuyenKhoaManagement.cs#L39) |
-| `ChuyenKhoa.ngungHoatDong` | [Catalogs.cs L65](../src/ClinicBooking.Domain/Catalogs.cs#L65) | [Catalogs.cs L79](../src/ClinicBooking.Domain/Catalogs.cs#L79) |
-| `ChuyenKhoa.taoChuyenKhoa` | [Catalogs.cs L68](../src/ClinicBooking.Domain/Catalogs.cs#L68) | [ChuyenKhoaManagement.cs L15](../src/ClinicBooking.Application/ChuyenKhoaManagement.cs#L15) |
-| `ChuyenKhoa.timChuyenKhoaHoatDong` | [Lookup.cs L8](../src/ClinicBooking.Domain/Lookup.cs#L8) | [Lookup.cs L9](../src/ClinicBooking.Application/Lookup.cs#L9) |
-| `ChuyenKhoa.xacDinhBacSiLienQuan` | [Catalogs.cs L75](../src/ClinicBooking.Domain/Catalogs.cs#L75) | [ChuyenKhoaManagement.cs L42](../src/ClinicBooking.Application/ChuyenKhoaManagement.cs#L42) |
-| `ChuyenKhoa.xacDinhQuyTacVaCaTheoNgayTheoKhoa` | [Catalogs.cs L74](../src/ClinicBooking.Domain/Catalogs.cs#L74) | [ChuyenKhoaManagement.cs L41](../src/ClinicBooking.Application/ChuyenKhoaManagement.cs#L41) |
+| `BacSi.capNhatGioiThieu` | [BacSi.cs L14](../src/ClinicBooking.Domain/BacSi.cs#L14) | [BacSi.cs L63](../src/ClinicBooking.Domain/BacSi.cs#L63) |
+| `BacSi.capNhatVaNgungSinhCaNeuNgungHoatDong` | [BacSi.cs L60](../src/ClinicBooking.Domain/BacSi.cs#L60) | [BacSiManagement.cs L23](../src/ClinicBooking.Application/BacSiManagement.cs#L23) |
+| `BacSi.chuyenChuyenKhoa` | [BacSi.cs L16](../src/ClinicBooking.Domain/BacSi.cs#L16) | [BacSi.cs L63](../src/ClinicBooking.Domain/BacSi.cs#L63) |
+| `BacSi.kiemTraBacSiVaChuyenKhoaHoatDong` | [BacSi.cs L78](../src/ClinicBooking.Domain/BacSi.cs#L78) | [LichLamViec.cs L41](../src/ClinicBooking.Domain/LichLamViec.cs#L41), [ScheduleEngine.cs L227](../src/ClinicBooking.Domain/ScheduleEngine.cs#L227), [Schedules.cs L28](../src/ClinicBooking.Application/Schedules.cs#L28) |
+| `BacSi.kiemTraHoSoBacSiTuongUng` | [BacSi.cs L26](../src/ClinicBooking.Domain/BacSi.cs#L26) | [AccountManagement.cs L42](../src/ClinicBooking.Application/AccountManagement.cs#L42) |
+| `BacSi.kiemTraHoSoBacSiVaLienKetTaiKhoan` | [BacSi.cs L20](../src/ClinicBooking.Domain/BacSi.cs#L20) | [AccountManagement.cs L36](../src/ClinicBooking.Application/AccountManagement.cs#L36) |
+| `BacSi.kiemTraHoatDongBacSiVaKhoa` | [BacSi.cs L33](../src/ClinicBooking.Domain/BacSi.cs#L33) | [Booking.cs L11](../src/ClinicBooking.Application/Booking.cs#L11) |
+| `BacSi.kiemTraMaBacSiDuyNhat` | [BacSi.cs L41](../src/ClinicBooking.Domain/BacSi.cs#L41) | [BacSiManagement.cs L33](../src/ClinicBooking.Application/BacSiManagement.cs#L33) |
+| `BacSi.kiemTraThongTinVaChuyenKhoa` | [BacSi.cs L49](../src/ClinicBooking.Domain/BacSi.cs#L49) | [BacSiManagement.cs L40](../src/ClinicBooking.Application/BacSiManagement.cs#L40) |
+| `BacSi.layBacSiHoatDong` | [BacSi.cs L69](../src/ClinicBooking.Domain/BacSi.cs#L69) | [Lookup.cs L23](../src/ClinicBooking.Application/Lookup.cs#L23) |
+| `BacSi.layThongTinCongKhai` | [BacSi.cs L76](../src/ClinicBooking.Domain/BacSi.cs#L76) | [Lookup.cs L37](../src/ClinicBooking.Application/Lookup.cs#L37) |
+| `BacSi.layThongTinHoSoHienTai` | [BacSi.cs L43](../src/ClinicBooking.Domain/BacSi.cs#L43) | [BacSiManagement.cs L9](../src/ClinicBooking.Application/BacSiManagement.cs#L9), [BacSiManagement.cs L39](../src/ClinicBooking.Application/BacSiManagement.cs#L39) |
+| `BacSi.layTrangThaiHienTai` | [BacSi.cs L74](../src/ClinicBooking.Domain/BacSi.cs#L74) | [BacSi.cs L41](../src/ClinicBooking.Domain/BacSi.cs#L41), [BacSi.cs L45](../src/ClinicBooking.Domain/BacSi.cs#L45), [BacSi.cs L80](../src/ClinicBooking.Domain/BacSi.cs#L80), [Lookup.cs L28](../src/ClinicBooking.Application/Lookup.cs#L28) |
+| `BacSi.ngungHoatDong` | [BacSi.cs L18](../src/ClinicBooking.Domain/BacSi.cs#L18) | [BacSi.cs L64](../src/ClinicBooking.Domain/BacSi.cs#L64) |
+| `BacSi.taoHoSoBacSi` | [BacSi.cs L57](../src/ClinicBooking.Domain/BacSi.cs#L57) | [BacSiManagement.cs L15](../src/ClinicBooking.Application/BacSiManagement.cs#L15) |
+| `BacSi.timBacSiTheoChuyenKhoa` | [BacSi.cs L71](../src/ClinicBooking.Domain/BacSi.cs#L71) | [Lookup.cs L25](../src/ClinicBooking.Application/Lookup.cs#L25) |
+| `BacSi.xacDinhQuyTacVaCaTheoNgayLienQuan` | [BacSi.cs L55](../src/ClinicBooking.Domain/BacSi.cs#L55) | [BacSiManagement.cs L41](../src/ClinicBooking.Application/BacSiManagement.cs#L41) |
+| `BenhNhan.capNhatHoTen` | [BenhNhan.cs L10](../src/ClinicBooking.Domain/BenhNhan.cs#L10) | [TaiKhoan.cs L108](../src/ClinicBooking.Domain/TaiKhoan.cs#L108) |
+| `BenhNhan.capNhatNgaySinh` | [BenhNhan.cs L12](../src/ClinicBooking.Domain/BenhNhan.cs#L12) | [TaiKhoan.cs L108](../src/ClinicBooking.Domain/TaiKhoan.cs#L108) |
+| `CaTheoNgay.danhDauChinhRieng` | [CaTheoNgay.cs L26](../src/ClinicBooking.Domain/CaTheoNgay.cs#L26) | [ScheduleEngine.cs L284](../src/ClinicBooking.Domain/ScheduleEngine.cs#L284) |
+| `CaTheoNgay.dong` | [CaTheoNgay.cs L22](../src/ClinicBooking.Domain/CaTheoNgay.cs#L22) | [ScheduleEngine.cs L285](../src/ClinicBooking.Domain/ScheduleEngine.cs#L285) |
+| `CaTheoNgay.moLai` | [CaTheoNgay.cs L24](../src/ClinicBooking.Domain/CaTheoNgay.cs#L24) | [ScheduleEngine.cs L285](../src/ClinicBooking.Domain/ScheduleEngine.cs#L285) |
+| `CaTheoNgay.themKhungGio` | [CaTheoNgay.cs L15](../src/ClinicBooking.Domain/CaTheoNgay.cs#L15) | [ScheduleEngine.cs L273](../src/ClinicBooking.Domain/ScheduleEngine.cs#L273) |
+| `ChuyenKhoa.capNhatThongTin` | [ChuyenKhoa.cs L12](../src/ClinicBooking.Domain/ChuyenKhoa.cs#L12) | [ChuyenKhoa.cs L35](../src/ClinicBooking.Domain/ChuyenKhoa.cs#L35) |
+| `ChuyenKhoa.capNhatVaNgungSinhCaNeuNgungHoatDong` | [ChuyenKhoa.cs L32](../src/ClinicBooking.Domain/ChuyenKhoa.cs#L32) | [ChuyenKhoaManagement.cs L23](../src/ClinicBooking.Application/ChuyenKhoaManagement.cs#L23) |
+| `ChuyenKhoa.kiemTraChuyenKhoaHoatDong` | [ChuyenKhoa.cs L16](../src/ClinicBooking.Domain/ChuyenKhoa.cs#L16) | [BacSi.cs L52](../src/ClinicBooking.Domain/BacSi.cs#L52), [BacSiManagement.cs L34](../src/ClinicBooking.Application/BacSiManagement.cs#L34) |
+| `ChuyenKhoa.kiemTraHoatDong` | [ChuyenKhoa.cs L47](../src/ClinicBooking.Domain/ChuyenKhoa.cs#L47) | [BacSi.cs L81](../src/ClinicBooking.Domain/BacSi.cs#L81), [Lookup.cs L29](../src/ClinicBooking.Application/Lookup.cs#L29) |
+| `ChuyenKhoa.kiemTraMaChuyenKhoaDuyNhat` | [ChuyenKhoa.cs L18](../src/ClinicBooking.Domain/ChuyenKhoa.cs#L18) | [ChuyenKhoaManagement.cs L33](../src/ClinicBooking.Application/ChuyenKhoaManagement.cs#L33) |
+| `ChuyenKhoa.kiemTraTrangThaiHienTai` | [ChuyenKhoa.cs L44](../src/ClinicBooking.Domain/ChuyenKhoa.cs#L44) | [ChuyenKhoa.cs L16](../src/ClinicBooking.Domain/ChuyenKhoa.cs#L16), [ChuyenKhoa.cs L47](../src/ClinicBooking.Domain/ChuyenKhoa.cs#L47), [Lookup.cs L12](../src/ClinicBooking.Application/Lookup.cs#L12) |
+| `ChuyenKhoa.layChuyenKhoaHoatDong` | [ChuyenKhoa.cs L40](../src/ClinicBooking.Domain/ChuyenKhoa.cs#L40) | [Lookup.cs L8](../src/ClinicBooking.Application/Lookup.cs#L8), [Lookup.cs L23](../src/ClinicBooking.Application/Lookup.cs#L23) |
+| `ChuyenKhoa.layThongTinChuyenKhoa` | [ChuyenKhoa.cs L49](../src/ClinicBooking.Domain/ChuyenKhoa.cs#L49) | [ChuyenKhoa.cs L18](../src/ClinicBooking.Domain/ChuyenKhoa.cs#L18), [ChuyenKhoa.cs L24](../src/ClinicBooking.Domain/ChuyenKhoa.cs#L24), [Lookup.cs L39](../src/ClinicBooking.Application/Lookup.cs#L39) |
+| `ChuyenKhoa.layThongTinHienTai` | [ChuyenKhoa.cs L22](../src/ClinicBooking.Domain/ChuyenKhoa.cs#L22) | [ChuyenKhoaManagement.cs L9](../src/ClinicBooking.Application/ChuyenKhoaManagement.cs#L9), [ChuyenKhoaManagement.cs L39](../src/ClinicBooking.Application/ChuyenKhoaManagement.cs#L39) |
+| `ChuyenKhoa.ngungHoatDong` | [ChuyenKhoa.cs L14](../src/ClinicBooking.Domain/ChuyenKhoa.cs#L14) | [ChuyenKhoa.cs L35](../src/ClinicBooking.Domain/ChuyenKhoa.cs#L35) |
+| `ChuyenKhoa.taoChuyenKhoa` | [ChuyenKhoa.cs L20](../src/ClinicBooking.Domain/ChuyenKhoa.cs#L20) | [ChuyenKhoaManagement.cs L15](../src/ClinicBooking.Application/ChuyenKhoaManagement.cs#L15) |
+| `ChuyenKhoa.timChuyenKhoaHoatDong` | [ChuyenKhoa.cs L42](../src/ClinicBooking.Domain/ChuyenKhoa.cs#L42) | [Lookup.cs L9](../src/ClinicBooking.Application/Lookup.cs#L9) |
+| `ChuyenKhoa.xacDinhBacSiLienQuan` | [ChuyenKhoa.cs L30](../src/ClinicBooking.Domain/ChuyenKhoa.cs#L30) | [ChuyenKhoaManagement.cs L42](../src/ClinicBooking.Application/ChuyenKhoaManagement.cs#L42) |
+| `ChuyenKhoa.xacDinhQuyTacVaCaTheoNgayTheoKhoa` | [ChuyenKhoa.cs L28](../src/ClinicBooking.Domain/ChuyenKhoa.cs#L28) | [ChuyenKhoaManagement.cs L41](../src/ClinicBooking.Application/ChuyenKhoaManagement.cs#L41) |
 | `DieuKhienBacSi.deXuatCapNhatBacSi` | [BacSiManagement.cs L11](../src/ClinicBooking.Application/BacSiManagement.cs#L11) | [CatalogForms.cs L37](../src/ClinicBooking.WinForms/CatalogForms.cs#L37) |
 | `DieuKhienBacSi.deXuatThemBacSi` | [BacSiManagement.cs L10](../src/ClinicBooking.Application/BacSiManagement.cs#L10) | [CatalogForms.cs L37](../src/ClinicBooking.WinForms/CatalogForms.cs#L37) |
 | `DieuKhienBacSi.kiemTraThongTinBatBuocVaHopLe` | [BacSiManagement.cs L7](../src/ClinicBooking.Application/BacSiManagement.cs#L7) | [BacSiManagement.cs L32](../src/ClinicBooking.Application/BacSiManagement.cs#L32) |
@@ -60,7 +60,7 @@
 | `DieuKhienChuyenKhoa.xemChuyenKhoaCanSua` | [ChuyenKhoaManagement.cs L9](../src/ClinicBooking.Application/ChuyenKhoaManagement.cs#L9) | [CatalogForms.cs L38](../src/ClinicBooking.WinForms/CatalogForms.cs#L38) |
 | `DieuKhienDangKy.dangKy` | [Profiles.cs L8](../src/ClinicBooking.Application/Profiles.cs#L8) | [PersonalForms.cs L19](../src/ClinicBooking.WinForms/PersonalForms.cs#L19) |
 | `DieuKhienDangKy.kiemTraThongTin` | [Profiles.cs L15](../src/ClinicBooking.Application/Profiles.cs#L15) | [Profiles.cs L10](../src/ClinicBooking.Application/Profiles.cs#L10) |
-| `DieuKhienDangNhap.dangNhap` | [Sessions.cs L56](../src/ClinicBooking.Application/Sessions.cs#L56) | [ManHinhDangNhap.cs L39](../src/ClinicBooking.WinForms/ManHinhDangNhap.cs#L39) |
+| `DieuKhienDangNhap.dangNhap` | [Sessions.cs L50](../src/ClinicBooking.Application/Sessions.cs#L50) | [ManHinhDangNhap.cs L40](../src/ClinicBooking.WinForms/ManHinhDangNhap.cs#L40) |
 | `DieuKhienDatLich.ganBenhNhanTuTaiKhoanDangNhap` | [Booking.cs L22](../src/ClinicBooking.Application/Booking.cs#L22) | [Booking.cs L21](../src/ClinicBooking.Application/Booking.cs#L21) |
 | `DieuKhienDatLich.kiemTraBenhNhanDatLich` | [Booking.cs L26](../src/ClinicBooking.Application/Booking.cs#L26) | [ManHinhDatLich.cs L19](../src/ClinicBooking.WinForms/ManHinhDatLich.cs#L19) |
 | `DieuKhienDatLich.kiemTraBenhNhanDuocChon` | [Booking.cs L25](../src/ClinicBooking.Application/Booking.cs#L25) | [Booking.cs L24](../src/ClinicBooking.Application/Booking.cs#L24) |
@@ -130,90 +130,90 @@
 | `DieuKhienTraCuuBacSi.timBacSi` | [Lookup.cs L24](../src/ClinicBooking.Application/Lookup.cs#L24) | [LookupForms.cs L43](../src/ClinicBooking.WinForms/LookupForms.cs#L43) |
 | `DieuKhienTraCuuBacSi.tongHopThongTinCongKhai` | [Lookup.cs L47](../src/ClinicBooking.Application/Lookup.cs#L47) | [Lookup.cs L44](../src/ClinicBooking.Application/Lookup.cs#L44) |
 | `DieuKhienTraCuuBacSi.xemThongTinBacSi` | [Lookup.cs L35](../src/ClinicBooking.Application/Lookup.cs#L35) | [LookupForms.cs L88](../src/ClinicBooking.WinForms/LookupForms.cs#L88) |
-| `HoSoBenhNhan.taoHoSoBenhNhan` | [Profiles.cs L77](../src/ClinicBooking.Domain/Profiles.cs#L77) | [Profiles.cs L13](../src/ClinicBooking.Application/Profiles.cs#L13) |
-| `KhungGio.chuaBatDau` | [Lookup.cs L38](../src/ClinicBooking.Domain/Lookup.cs#L38) | [Appointments.cs L49](../src/ClinicBooking.Domain/Appointments.cs#L49), [Booking.cs L25](../src/ClinicBooking.Domain/Booking.cs#L25), [Booking.cs L47](../src/ClinicBooking.Domain/Booking.cs#L47), [Lookup.cs L69](../src/ClinicBooking.Application/Lookup.cs#L69) |
-| `KhungGio.dong` | [WorkSchedule.cs L51](../src/ClinicBooking.Domain/WorkSchedule.cs#L51) | [ScheduleEngine.cs L290](../src/ClinicBooking.Domain/ScheduleEngine.cs#L290) |
-| `KhungGio.moLai` | [WorkSchedule.cs L52](../src/ClinicBooking.Domain/WorkSchedule.cs#L52) | [ScheduleEngine.cs L290](../src/ClinicBooking.Domain/ScheduleEngine.cs#L290) |
-| `LichHen.coTheDoiHuy` | [Appointments.cs L34](../src/ClinicBooking.Domain/Appointments.cs#L34) | [Appointments.cs L49](../src/ClinicBooking.Domain/Appointments.cs#L49), [Appointments.cs L57](../src/ClinicBooking.Domain/Appointments.cs#L57), [Appointments.cs L26](../src/ClinicBooking.Application/Appointments.cs#L26), [Appointments.cs L41](../src/ClinicBooking.Application/Appointments.cs#L41), [ManHinhLichHen.cs L92](../src/ClinicBooking.WinForms/ManHinhLichHen.cs#L92) |
-| `LichHen.datLichVaChiemChoNeuConHopLe` | [Booking.cs L45](../src/ClinicBooking.Domain/Booking.cs#L45) | [Booking.cs L51](../src/ClinicBooking.Application/Booking.cs#L51) |
-| `LichHen.doiKhungGio` | [Appointments.cs L36](../src/ClinicBooking.Domain/Appointments.cs#L36) | [Appointments.cs L50](../src/ClinicBooking.Domain/Appointments.cs#L50) |
-| `LichHen.doiLichChuyenChoVaGhiLichSuNeuHopLe` | [Appointments.cs L46](../src/ClinicBooking.Domain/Appointments.cs#L46) | [Appointments.cs L99](../src/ClinicBooking.Application/Appointments.cs#L99) |
-| `LichHen.ghiKhongDenNeuVanDuDieuKien` | [Reception.cs L26](../src/ClinicBooking.Domain/Reception.cs#L26) | [Reception.cs L35](../src/ClinicBooking.Application/Reception.cs#L35) |
-| `LichHen.ghiNhanKhongDen` | [Reception.cs L14](../src/ClinicBooking.Domain/Reception.cs#L14) | [Reception.cs L28](../src/ClinicBooking.Domain/Reception.cs#L28), [Reception.cs L20](../src/ClinicBooking.Application/Reception.cs#L20) |
-| `LichHen.huy` | [Appointments.cs L41](../src/ClinicBooking.Domain/Appointments.cs#L41) | [Appointments.cs L58](../src/ClinicBooking.Domain/Appointments.cs#L58) |
-| `LichHen.huyNeuDuQuyenVaBR06` | [Appointments.cs L53](../src/ClinicBooking.Domain/Appointments.cs#L53) | [Appointments.cs L91](../src/ClinicBooking.Application/Appointments.cs#L91) |
-| `LichHen.kiemTraGiaoNhau` | [Booking.cs L37](../src/ClinicBooking.Domain/Booking.cs#L37) | [Booking.cs L14](../src/ClinicBooking.Application/Booking.cs#L14) |
-| `LichHen.kiemTraLichDangChiemKhungGio` | [Booking.cs L32](../src/ClinicBooking.Domain/Booking.cs#L32) | [Booking.cs L13](../src/ClinicBooking.Application/Booking.cs#L13) |
-| `LichHen.layChiTietVaTrangThaiHienTai` | [Appointments.cs L31](../src/ClinicBooking.Domain/Appointments.cs#L31) | [Appointments.cs L21](../src/ClinicBooking.Application/Appointments.cs#L21), [Appointments.cs L30](../src/ClinicBooking.Application/Appointments.cs#L30) |
-| `LichHen.layLichDangChiemTrongPhamVi` | [ScheduleOperations.cs L22](../src/ClinicBooking.Domain/ScheduleOperations.cs#L22) | [Schedules.cs L63](../src/ClinicBooking.Application/Schedules.cs#L63) |
-| `LichHen.layLichDeKiemTraQuyen` | [Appointments.cs L32](../src/ClinicBooking.Domain/Appointments.cs#L32) | [Appointments.cs L35](../src/ClinicBooking.Application/Appointments.cs#L35), [Appointments.cs L37](../src/ClinicBooking.Application/Appointments.cs#L37), [Appointments.cs L56](../src/ClinicBooking.Application/Appointments.cs#L56), [Appointments.cs L63](../src/ClinicBooking.Application/Appointments.cs#L63), [Appointments.cs L78](../src/ClinicBooking.Application/Appointments.cs#L78) |
-| `LichHen.layLichHenConHieuLuc` | [Lookup.cs L32](../src/ClinicBooking.Domain/Lookup.cs#L32) | [Lookup.cs L55](../src/ClinicBooking.Application/Lookup.cs#L55) |
-| `LichHen.layLichHenLienQuan` | [WorkSchedule.cs L123](../src/ClinicBooking.Domain/WorkSchedule.cs#L123) | [ScheduleEngine.cs L228](../src/ClinicBooking.Domain/ScheduleEngine.cs#L228), [ScheduleEngine.cs L235](../src/ClinicBooking.Domain/ScheduleEngine.cs#L235), [Schedules.cs L16](../src/ClinicBooking.Application/Schedules.cs#L16) |
-| `LichHen.layLichVaTrangThaiHienTai` | [Reception.cs L5](../src/ClinicBooking.Domain/Reception.cs#L5) | [Reception.cs L7](../src/ClinicBooking.Application/Reception.cs#L7) |
-| `LichHen.layTrangThaiVaGioKetThuc` | [Reception.cs L6](../src/ClinicBooking.Domain/Reception.cs#L6) | [Reception.cs L8](../src/ClinicBooking.Application/Reception.cs#L8) |
-| `LichHen.tiepNhan` | [Reception.cs L8](../src/ClinicBooking.Domain/Reception.cs#L8) | [Reception.cs L22](../src/ClinicBooking.Domain/Reception.cs#L22), [Reception.cs L13](../src/ClinicBooking.Application/Reception.cs#L13) |
-| `LichHen.tiepNhanNeuVanDuDieuKien` | [Reception.cs L20](../src/ClinicBooking.Domain/Reception.cs#L20) | [Reception.cs L29](../src/ClinicBooking.Application/Reception.cs#L29) |
-| `LichHen.timKetQuaYeuCauDat` | [Booking.cs L42](../src/ClinicBooking.Domain/Booking.cs#L42) | [Booking.cs L47](../src/ClinicBooking.Application/Booking.cs#L47) |
-| `LichHen.timLichTheoPhamViVaTieuChi` | [Appointments.cs L27](../src/ClinicBooking.Domain/Appointments.cs#L27) | [Appointments.cs L16](../src/ClinicBooking.Application/Appointments.cs#L16) |
-| `LichHen.timLichTrongPhamViCongViec` | [Appointments.cs L29](../src/ClinicBooking.Domain/Appointments.cs#L29) | [Appointments.cs L28](../src/ClinicBooking.Application/Appointments.cs#L28) |
-| `LichHen.xacDinhLichBiAnhHuong` | [ScheduleOperations.cs L21](../src/ClinicBooking.Domain/ScheduleOperations.cs#L21) | [Schedules.cs L52](../src/ClinicBooking.Application/Schedules.cs#L52) |
-| `LichHen.xacDinhLichBiAnhHuongBoiBacSi` | [Catalogs.cs L86](../src/ClinicBooking.Domain/Catalogs.cs#L86) | [BacSiManagement.cs L43](../src/ClinicBooking.Application/BacSiManagement.cs#L43) |
-| `LichHen.xacDinhLichBiAnhHuongBoiChuyenKhoa` | [Catalogs.cs L87](../src/ClinicBooking.Domain/Catalogs.cs#L87) | [ChuyenKhoaManagement.cs L43](../src/ClinicBooking.Application/ChuyenKhoaManagement.cs#L43) |
-| `LichLamViec.apDungToanBoNeuConHopLe` | [ScheduleOperations.cs L13](../src/ClinicBooking.Domain/ScheduleOperations.cs#L13) | [Schedules.cs L57](../src/ClinicBooking.Application/Schedules.cs#L57) |
-| `LichLamViec.dongToanBoNeuConHopLeVaGhiNhanCaChinhRieng` | [ScheduleOperations.cs L16](../src/ClinicBooking.Domain/ScheduleOperations.cs#L16) | [Schedules.cs L68](../src/ClinicBooking.Application/Schedules.cs#L68) |
-| `LichLamViec.kiemTraCaTheoNgayVaTrangThaiKhungGio` | [Booking.cs L21](../src/ClinicBooking.Domain/Booking.cs#L21) | [Booking.cs L12](../src/ClinicBooking.Application/Booking.cs#L12) |
-| `LichLamViec.kiemTraPhamViThoiDiemVaTrangThai` | [ScheduleOperations.cs L15](../src/ClinicBooking.Domain/ScheduleOperations.cs#L15) | [Schedules.cs L62](../src/ClinicBooking.Application/Schedules.cs#L62) |
-| `LichLamViec.kiemTraPhamViTrangThaiVaChongLan` | [ScheduleOperations.cs L11](../src/ClinicBooking.Domain/ScheduleOperations.cs#L11) | [Schedules.cs L51](../src/ClinicBooking.Application/Schedules.cs#L51) |
-| `LichLamViec.kiemTraToanBoPhuongAn` | [WorkSchedule.cs L114](../src/ClinicBooking.Domain/WorkSchedule.cs#L114) | [Schedules.cs L29](../src/ClinicBooking.Application/Schedules.cs#L29) |
-| `LichLamViec.lapPhuongAnDinhKy` | [ScheduleOperations.cs L7](../src/ClinicBooking.Domain/ScheduleOperations.cs#L7) | [Schedules.cs L45](../src/ClinicBooking.Application/Schedules.cs#L45) |
-| `LichLamViec.lapPhuongAnGiaHan` | [ScheduleOperations.cs L9](../src/ClinicBooking.Domain/ScheduleOperations.cs#L9) | [Schedules.cs L47](../src/ClinicBooking.Application/Schedules.cs#L47) |
-| `LichLamViec.lapPhuongAnMoLai` | [ScheduleOperations.cs L10](../src/ClinicBooking.Domain/ScheduleOperations.cs#L10) | [Schedules.cs L48](../src/ClinicBooking.Application/Schedules.cs#L48) |
-| `LichLamViec.lapPhuongAnMotNgay` | [ScheduleOperations.cs L8](../src/ClinicBooking.Domain/ScheduleOperations.cs#L8) | [Schedules.cs L46](../src/ClinicBooking.Application/Schedules.cs#L46) |
-| `LichLamViec.lapPhuongAnTheoQuyUoc` | [WorkSchedule.cs L111](../src/ClinicBooking.Domain/WorkSchedule.cs#L111) | [Schedules.cs L26](../src/ClinicBooking.Application/Schedules.cs#L26) |
-| `LichLamViec.layCaKhungGioVaTrangThai` | [WorkSchedule.cs L105](../src/ClinicBooking.Domain/WorkSchedule.cs#L105) | [Schedules.cs L19](../src/ClinicBooking.Application/Schedules.cs#L19) |
-| `LichLamViec.layCaVaTrangThaiTheoNgay` | [Lookup.cs L26](../src/ClinicBooking.Domain/Lookup.cs#L26) | [Lookup.cs L54](../src/ClinicBooking.Application/Lookup.cs#L54) |
-| `LichLamViec.layQuyTacVaCaTheoNgay` | [WorkSchedule.cs L95](../src/ClinicBooking.Domain/WorkSchedule.cs#L95) | [ScheduleEngine.cs L52](../src/ClinicBooking.Domain/ScheduleEngine.cs#L52), [WorkSchedule.cs L106](../src/ClinicBooking.Domain/WorkSchedule.cs#L106), [Schedules.cs L11](../src/ClinicBooking.Application/Schedules.cs#L11), [Schedules.cs L15](../src/ClinicBooking.Application/Schedules.cs#L15) |
-| `LichLamViec.taoToanBoNeuConHopLe` | [WorkSchedule.cs L117](../src/ClinicBooking.Domain/WorkSchedule.cs#L117) | [Schedules.cs L39](../src/ClinicBooking.Application/Schedules.cs#L39) |
-| `LichLamViec.timKetQuaYeuCau` | [WorkSchedule.cs L108](../src/ClinicBooking.Domain/WorkSchedule.cs#L108) | [ScheduleEngine.cs L224](../src/ClinicBooking.Domain/ScheduleEngine.cs#L224), [Schedules.cs L24](../src/ClinicBooking.Application/Schedules.cs#L24) |
-| `LichNhac.danhDauDaTaoThongBao` | [Notifications.cs L8](../src/ClinicBooking.Domain/Notifications.cs#L8) | [Notifications.cs L35](../src/ClinicBooking.Domain/Notifications.cs#L35) |
-| `LichNhac.denHan` | [Notifications.cs L7](../src/ClinicBooking.Domain/Notifications.cs#L7) | [Notifications.cs L28](../src/ClinicBooking.Domain/Notifications.cs#L28) |
-| `LichNhac.ngungNhac` | [Appointments.cs L80](../src/ClinicBooking.Domain/Appointments.cs#L80) | [Appointments.cs L71](../src/ClinicBooking.Domain/Appointments.cs#L71), [Notifications.cs L37](../src/ClinicBooking.Domain/Notifications.cs#L37) |
-| `ManHinhDangKy.chonDangKy` | [PersonalForms.cs L8](../src/ClinicBooking.WinForms/PersonalForms.cs#L8) | [ManHinhDangNhap.cs L27](../src/ClinicBooking.WinForms/ManHinhDangNhap.cs#L27) |
-| `MauLapTuan.khop` | [WorkSchedule.cs L34](../src/ClinicBooking.Domain/WorkSchedule.cs#L34) | [ScheduleEngine.cs L97](../src/ClinicBooking.Domain/ScheduleEngine.cs#L97) |
-| `NhatKyThaoTac.khopYeuCau` | [Profiles.cs L40](../src/ClinicBooking.Domain/Profiles.cs#L40) | [WorkSchedule.cs L63](../src/ClinicBooking.Domain/WorkSchedule.cs#L63) |
-| `NhatKyThaoTac.tao` | [Profiles.cs L38](../src/ClinicBooking.Domain/Profiles.cs#L38) | [Profiles.cs L31](../src/ClinicBooking.Domain/Profiles.cs#L31) |
-| `PhienDangNhap.thietLapPhien` | [Sessions.cs L51](../src/ClinicBooking.Application/Sessions.cs#L51) | [Sessions.cs L59](../src/ClinicBooking.Application/Sessions.cs#L59) |
-| `QuyTacLich.giaHan` | [WorkSchedule.cs L24](../src/ClinicBooking.Domain/WorkSchedule.cs#L24) | [ScheduleEngine.cs L242](../src/ClinicBooking.Domain/ScheduleEngine.cs#L242) |
-| `QuyTacLich.khopNgay` | [WorkSchedule.cs L17](../src/ClinicBooking.Domain/WorkSchedule.cs#L17) | [ScheduleEngine.cs L45](../src/ClinicBooking.Domain/ScheduleEngine.cs#L45) |
-| `QuyTacLich.ngungApDung` | [WorkSchedule.cs L29](../src/ClinicBooking.Domain/WorkSchedule.cs#L29) | [ScheduleEngine.cs L250](../src/ClinicBooking.Domain/ScheduleEngine.cs#L250) |
-| `QuyTacLich.themMauLap` | [WorkSchedule.cs L18](../src/ClinicBooking.Domain/WorkSchedule.cs#L18) | [ScheduleEngine.cs L258](../src/ClinicBooking.Domain/ScheduleEngine.cs#L258) |
-| `SuKienLichHen.laThayDoiKhungGio` | [Booking.cs L61](../src/ClinicBooking.Domain/Booking.cs#L61) | [Booking.cs L74](../src/ClinicBooking.Domain/Booking.cs#L74) |
-| `SuKienLichHen.tao` | [Booking.cs L57](../src/ClinicBooking.Domain/Booking.cs#L57) | [Booking.cs L68](../src/ClinicBooking.Domain/Booking.cs#L68) |
-| `TaiKhoan.capNhatLienHe` | [Profiles.cs L49](../src/ClinicBooking.Domain/Profiles.cs#L49) | [Profiles.cs L63](../src/ClinicBooking.Domain/Profiles.cs#L63) |
-| `TaiKhoan.capNhatNeuDuLieuVanHienHanh` | [AccountManagement.cs L61](../src/ClinicBooking.Domain/AccountManagement.cs#L61) | [AccountManagement.cs L20](../src/ClinicBooking.Application/AccountManagement.cs#L20) |
-| `TaiKhoan.capNhatThongTinCaNhan` | [Profiles.cs L61](../src/ClinicBooking.Domain/Profiles.cs#L61) | [Profiles.cs L24](../src/ClinicBooking.Application/Profiles.cs#L24) |
-| `TaiKhoan.capTaiKhoanVaGanVaiTro` | [AccountManagement.cs L42](../src/ClinicBooking.Domain/AccountManagement.cs#L42) | [AccountManagement.cs L16](../src/ClinicBooking.Application/AccountManagement.cs#L16) |
-| `TaiKhoan.doiMatKhau` | [Profiles.cs L54](../src/ClinicBooking.Domain/Profiles.cs#L54) | [Profiles.cs L71](../src/ClinicBooking.Domain/Profiles.cs#L71) |
-| `TaiKhoan.doiThongTinXacThucAnToan` | [Profiles.cs L69](../src/ClinicBooking.Domain/Profiles.cs#L69) | [Profiles.cs L40](../src/ClinicBooking.Application/Profiles.cs#L40) |
-| `TaiKhoan.ganVaiTro` | [Profiles.cs L55](../src/ClinicBooking.Domain/Profiles.cs#L55) | [AccountManagement.cs L44](../src/ClinicBooking.Domain/AccountManagement.cs#L44), [AccountManagement.cs L79](../src/ClinicBooking.Domain/AccountManagement.cs#L79) |
-| `TaiKhoan.ganVaiTroVaGhiLichSu` | [AccountManagement.cs L77](../src/ClinicBooking.Domain/AccountManagement.cs#L77) | [AccountManagement.cs L27](../src/ClinicBooking.Application/AccountManagement.cs#L27) |
-| `TaiKhoan.kiemTraDangNhapDuyNhat` | [AccountManagement.cs L41](../src/ClinicBooking.Domain/AccountManagement.cs#L41) | [AccountManagement.cs L35](../src/ClinicBooking.Application/AccountManagement.cs#L35) |
-| `TaiKhoan.kiemTraMatKhauHienTai` | [Profiles.cs L67](../src/ClinicBooking.Domain/Profiles.cs#L67) | [Profiles.cs L38](../src/ClinicBooking.Application/Profiles.cs#L38) |
-| `TaiKhoan.kiemTraQuanTriCuoiCungVaVaiTro` | [AccountManagement.cs L69](../src/ClinicBooking.Domain/AccountManagement.cs#L69) | [AccountManagement.cs L41](../src/ClinicBooking.Application/AccountManagement.cs#L41) |
-| `TaiKhoan.kiemTraTonTai` | [Profiles.cs L57](../src/ClinicBooking.Domain/Profiles.cs#L57) | [AccountManagement.cs L41](../src/ClinicBooking.Domain/AccountManagement.cs#L41), [Profiles.cs L11](../src/ClinicBooking.Application/Profiles.cs#L11) |
-| `TaiKhoan.kiemTraTrungPhamViVaQuanTriCuoiCung` | [AccountManagement.cs L51](../src/ClinicBooking.Domain/AccountManagement.cs#L51) | [AccountManagement.cs L63](../src/ClinicBooking.Domain/AccountManagement.cs#L63), [AccountManagement.cs L19](../src/ClinicBooking.Application/AccountManagement.cs#L19) |
-| `TaiKhoan.layHoSoCaNhan` | [Profiles.cs L60](../src/ClinicBooking.Domain/Profiles.cs#L60) | [Profiles.cs L20](../src/ClinicBooking.Application/Profiles.cs#L20) |
-| `TaiKhoan.layTaiKhoanVaVaiTro` | [AccountManagement.cs L50](../src/ClinicBooking.Domain/AccountManagement.cs#L50) | [AccountManagement.cs L21](../src/ClinicBooking.Application/AccountManagement.cs#L21) |
-| `TaiKhoan.layThongTinQuanLyTaiKhoan` | [AccountManagement.cs L49](../src/ClinicBooking.Domain/AccountManagement.cs#L49) | [AccountManagement.cs L18](../src/ClinicBooking.Application/AccountManagement.cs#L18) |
-| `TaiKhoan.ngungHoatDong` | [Profiles.cs L56](../src/ClinicBooking.Domain/Profiles.cs#L56) | [AccountManagement.cs L64](../src/ClinicBooking.Domain/AccountManagement.cs#L64) |
-| `TaiKhoan.taoTaiKhoan` | [Profiles.cs L58](../src/ClinicBooking.Domain/Profiles.cs#L58) | [AccountManagement.cs L45](../src/ClinicBooking.Domain/AccountManagement.cs#L45), [Profiles.cs L12](../src/ClinicBooking.Application/Profiles.cs#L12) |
-| `TaiKhoan.xacDinhPhamViTheoVaiTro` | [WorkSchedule.cs L83](../src/ClinicBooking.Domain/WorkSchedule.cs#L83) | [Appointments.cs L15](../src/ClinicBooking.Application/Appointments.cs#L15), [Schedules.cs L10](../src/ClinicBooking.Application/Schedules.cs#L10) |
-| `TaiKhoan.xacThucVaKiemTraTrangThai` | [ClinicData.cs L21](../src/ClinicBooking.Domain/ClinicData.cs#L21) | [Sessions.cs L58](../src/ClinicBooking.Application/Sessions.cs#L58) |
-| `ThongBao.layNoiDungVaThoiDiemTao` | [Notifications.cs L14](../src/ClinicBooking.Domain/Notifications.cs#L14) | [Notifications.cs L21](../src/ClinicBooking.Application/Notifications.cs#L21) |
-| `ThongBao.layThongBaoTheoChuSoHuuVaThoiGian` | [Notifications.cs L12](../src/ClinicBooking.Domain/Notifications.cs#L12) | [Notifications.cs L12](../src/ClinicBooking.Application/Notifications.cs#L12) |
-| `ThongBao.layThongTinChuSoHuu` | [Notifications.cs L13](../src/ClinicBooking.Domain/Notifications.cs#L13) | [Notifications.cs L19](../src/ClinicBooking.Application/Notifications.cs#L19) |
-| `ThongBao.tao` | [Booking.cs L81](../src/ClinicBooking.Domain/Booking.cs#L81) | [Booking.cs L93](../src/ClinicBooking.Domain/Booking.cs#L93), [Notifications.cs L33](../src/ClinicBooking.Domain/Notifications.cs#L33) |
-| `ThongBao.taoThongBaoDoiVaCapNhatNhac` | [Appointments.cs L84](../src/ClinicBooking.Domain/Appointments.cs#L84) | [Appointments.cs L107](../src/ClinicBooking.Application/Appointments.cs#L107) |
-| `ThongBao.taoThongBaoHuyVaBoNhacChuaGui` | [Appointments.cs L85](../src/ClinicBooking.Domain/Appointments.cs#L85) | [Appointments.cs L106](../src/ClinicBooking.Application/Appointments.cs#L106) |
-| `ThongBao.taoXacNhanVaLapNhacTheoBR10` | [Booking.cs L83](../src/ClinicBooking.Domain/Booking.cs#L83) | [Booking.cs L54](../src/ClinicBooking.Application/Booking.cs#L54) |
-| `VaiTro.khopMa` | [ClinicData.cs L41](../src/ClinicBooking.Domain/ClinicData.cs#L41) | [Sessions.cs L43](../src/ClinicBooking.Application/Sessions.cs#L43) |
+| `HoSoBenhNhan.taoHoSoBenhNhan` | [HoSoBenhNhan.cs L7](../src/ClinicBooking.Domain/HoSoBenhNhan.cs#L7) | [Profiles.cs L13](../src/ClinicBooking.Application/Profiles.cs#L13) |
+| `KhungGio.chuaBatDau` | [KhungGio.cs L11](../src/ClinicBooking.Domain/KhungGio.cs#L11) | [LichHen.cs L54](../src/ClinicBooking.Domain/LichHen.cs#L54), [LichHen.cs L85](../src/ClinicBooking.Domain/LichHen.cs#L85), [LichLamViec.cs L52](../src/ClinicBooking.Domain/LichLamViec.cs#L52), [Lookup.cs L69](../src/ClinicBooking.Application/Lookup.cs#L69) |
+| `KhungGio.dong` | [KhungGio.cs L13](../src/ClinicBooking.Domain/KhungGio.cs#L13) | [ScheduleEngine.cs L290](../src/ClinicBooking.Domain/ScheduleEngine.cs#L290) |
+| `KhungGio.moLai` | [KhungGio.cs L15](../src/ClinicBooking.Domain/KhungGio.cs#L15) | [ScheduleEngine.cs L290](../src/ClinicBooking.Domain/ScheduleEngine.cs#L290) |
+| `LichHen.coTheDoiHuy` | [LichHen.cs L12](../src/ClinicBooking.Domain/LichHen.cs#L12) | [LichHen.cs L54](../src/ClinicBooking.Domain/LichHen.cs#L54), [LichHen.cs L63](../src/ClinicBooking.Domain/LichHen.cs#L63), [Appointments.cs L26](../src/ClinicBooking.Application/Appointments.cs#L26), [Appointments.cs L41](../src/ClinicBooking.Application/Appointments.cs#L41), [ManHinhLichHen.cs L92](../src/ClinicBooking.WinForms/ManHinhLichHen.cs#L92) |
+| `LichHen.datLichVaChiemChoNeuConHopLe` | [LichHen.cs L83](../src/ClinicBooking.Domain/LichHen.cs#L83) | [Booking.cs L51](../src/ClinicBooking.Application/Booking.cs#L51) |
+| `LichHen.doiKhungGio` | [LichHen.cs L15](../src/ClinicBooking.Domain/LichHen.cs#L15) | [LichHen.cs L55](../src/ClinicBooking.Domain/LichHen.cs#L55) |
+| `LichHen.doiLichChuyenChoVaGhiLichSuNeuHopLe` | [LichHen.cs L51](../src/ClinicBooking.Domain/LichHen.cs#L51) | [Appointments.cs L99](../src/ClinicBooking.Application/Appointments.cs#L99) |
+| `LichHen.ghiKhongDenNeuVanDuDieuKien` | [LichHen.cs L111](../src/ClinicBooking.Domain/LichHen.cs#L111) | [Reception.cs L35](../src/ClinicBooking.Application/Reception.cs#L35) |
+| `LichHen.ghiNhanKhongDen` | [LichHen.cs L34](../src/ClinicBooking.Domain/LichHen.cs#L34) | [LichHen.cs L113](../src/ClinicBooking.Domain/LichHen.cs#L113), [Reception.cs L20](../src/ClinicBooking.Application/Reception.cs#L20) |
+| `LichHen.huy` | [LichHen.cs L21](../src/ClinicBooking.Domain/LichHen.cs#L21) | [LichHen.cs L64](../src/ClinicBooking.Domain/LichHen.cs#L64) |
+| `LichHen.huyNeuDuQuyenVaBR06` | [LichHen.cs L59](../src/ClinicBooking.Domain/LichHen.cs#L59) | [Appointments.cs L91](../src/ClinicBooking.Application/Appointments.cs#L91) |
+| `LichHen.kiemTraGiaoNhau` | [LichHen.cs L74](../src/ClinicBooking.Domain/LichHen.cs#L74) | [Booking.cs L14](../src/ClinicBooking.Application/Booking.cs#L14) |
+| `LichHen.kiemTraLichDangChiemKhungGio` | [LichHen.cs L68](../src/ClinicBooking.Domain/LichHen.cs#L68) | [Booking.cs L13](../src/ClinicBooking.Application/Booking.cs#L13) |
+| `LichHen.layChiTietVaTrangThaiHienTai` | [LichHen.cs L47](../src/ClinicBooking.Domain/LichHen.cs#L47) | [Appointments.cs L21](../src/ClinicBooking.Application/Appointments.cs#L21), [Appointments.cs L30](../src/ClinicBooking.Application/Appointments.cs#L30) |
+| `LichHen.layLichDangChiemTrongPhamVi` | [LichHen.cs L120](../src/ClinicBooking.Domain/LichHen.cs#L120) | [Schedules.cs L63](../src/ClinicBooking.Application/Schedules.cs#L63) |
+| `LichHen.layLichDeKiemTraQuyen` | [LichHen.cs L49](../src/ClinicBooking.Domain/LichHen.cs#L49) | [Appointments.cs L35](../src/ClinicBooking.Application/Appointments.cs#L35), [Appointments.cs L37](../src/ClinicBooking.Application/Appointments.cs#L37), [Appointments.cs L56](../src/ClinicBooking.Application/Appointments.cs#L56), [Appointments.cs L63](../src/ClinicBooking.Application/Appointments.cs#L63), [Appointments.cs L78](../src/ClinicBooking.Application/Appointments.cs#L78) |
+| `LichHen.layLichHenConHieuLuc` | [LichHen.cs L97](../src/ClinicBooking.Domain/LichHen.cs#L97) | [Lookup.cs L55](../src/ClinicBooking.Application/Lookup.cs#L55) |
+| `LichHen.layLichHenLienQuan` | [LichHen.cs L122](../src/ClinicBooking.Domain/LichHen.cs#L122) | [ScheduleEngine.cs L228](../src/ClinicBooking.Domain/ScheduleEngine.cs#L228), [ScheduleEngine.cs L235](../src/ClinicBooking.Domain/ScheduleEngine.cs#L235), [Schedules.cs L16](../src/ClinicBooking.Application/Schedules.cs#L16) |
+| `LichHen.layLichVaTrangThaiHienTai` | [LichHen.cs L100](../src/ClinicBooking.Domain/LichHen.cs#L100) | [Reception.cs L7](../src/ClinicBooking.Application/Reception.cs#L7) |
+| `LichHen.layTrangThaiVaGioKetThuc` | [LichHen.cs L102](../src/ClinicBooking.Domain/LichHen.cs#L102) | [Reception.cs L8](../src/ClinicBooking.Application/Reception.cs#L8) |
+| `LichHen.tiepNhan` | [LichHen.cs L27](../src/ClinicBooking.Domain/LichHen.cs#L27) | [LichHen.cs L106](../src/ClinicBooking.Domain/LichHen.cs#L106), [Reception.cs L13](../src/ClinicBooking.Application/Reception.cs#L13) |
+| `LichHen.tiepNhanNeuVanDuDieuKien` | [LichHen.cs L104](../src/ClinicBooking.Domain/LichHen.cs#L104) | [Reception.cs L29](../src/ClinicBooking.Application/Reception.cs#L29) |
+| `LichHen.timKetQuaYeuCauDat` | [LichHen.cs L80](../src/ClinicBooking.Domain/LichHen.cs#L80) | [Booking.cs L47](../src/ClinicBooking.Application/Booking.cs#L47) |
+| `LichHen.timLichTheoPhamViVaTieuChi` | [LichHen.cs L41](../src/ClinicBooking.Domain/LichHen.cs#L41) | [Appointments.cs L16](../src/ClinicBooking.Application/Appointments.cs#L16) |
+| `LichHen.timLichTrongPhamViCongViec` | [LichHen.cs L44](../src/ClinicBooking.Domain/LichHen.cs#L44) | [Appointments.cs L28](../src/ClinicBooking.Application/Appointments.cs#L28) |
+| `LichHen.xacDinhLichBiAnhHuong` | [LichHen.cs L118](../src/ClinicBooking.Domain/LichHen.cs#L118) | [Schedules.cs L52](../src/ClinicBooking.Application/Schedules.cs#L52) |
+| `LichHen.xacDinhLichBiAnhHuongBoiBacSi` | [LichHen.cs L93](../src/ClinicBooking.Domain/LichHen.cs#L93) | [BacSiManagement.cs L43](../src/ClinicBooking.Application/BacSiManagement.cs#L43) |
+| `LichHen.xacDinhLichBiAnhHuongBoiChuyenKhoa` | [LichHen.cs L95](../src/ClinicBooking.Domain/LichHen.cs#L95) | [ChuyenKhoaManagement.cs L43](../src/ClinicBooking.Application/ChuyenKhoaManagement.cs#L43) |
+| `LichLamViec.apDungToanBoNeuConHopLe` | [LichLamViec.cs L42](../src/ClinicBooking.Domain/LichLamViec.cs#L42) | [Schedules.cs L57](../src/ClinicBooking.Application/Schedules.cs#L57) |
+| `LichLamViec.dongToanBoNeuConHopLeVaGhiNhanCaChinhRieng` | [LichLamViec.cs L45](../src/ClinicBooking.Domain/LichLamViec.cs#L45) | [Schedules.cs L68](../src/ClinicBooking.Application/Schedules.cs#L68) |
+| `LichLamViec.kiemTraCaTheoNgayVaTrangThaiKhungGio` | [LichLamViec.cs L48](../src/ClinicBooking.Domain/LichLamViec.cs#L48) | [Booking.cs L12](../src/ClinicBooking.Application/Booking.cs#L12) |
+| `LichLamViec.kiemTraPhamViThoiDiemVaTrangThai` | [LichLamViec.cs L44](../src/ClinicBooking.Domain/LichLamViec.cs#L44) | [Schedules.cs L62](../src/ClinicBooking.Application/Schedules.cs#L62) |
+| `LichLamViec.kiemTraPhamViTrangThaiVaChongLan` | [LichLamViec.cs L40](../src/ClinicBooking.Domain/LichLamViec.cs#L40) | [Schedules.cs L51](../src/ClinicBooking.Application/Schedules.cs#L51) |
+| `LichLamViec.kiemTraToanBoPhuongAn` | [LichLamViec.cs L30](../src/ClinicBooking.Domain/LichLamViec.cs#L30) | [Schedules.cs L29](../src/ClinicBooking.Application/Schedules.cs#L29) |
+| `LichLamViec.lapPhuongAnDinhKy` | [LichLamViec.cs L36](../src/ClinicBooking.Domain/LichLamViec.cs#L36) | [Schedules.cs L45](../src/ClinicBooking.Application/Schedules.cs#L45) |
+| `LichLamViec.lapPhuongAnGiaHan` | [LichLamViec.cs L38](../src/ClinicBooking.Domain/LichLamViec.cs#L38) | [Schedules.cs L47](../src/ClinicBooking.Application/Schedules.cs#L47) |
+| `LichLamViec.lapPhuongAnMoLai` | [LichLamViec.cs L39](../src/ClinicBooking.Domain/LichLamViec.cs#L39) | [Schedules.cs L48](../src/ClinicBooking.Application/Schedules.cs#L48) |
+| `LichLamViec.lapPhuongAnMotNgay` | [LichLamViec.cs L37](../src/ClinicBooking.Domain/LichLamViec.cs#L37) | [Schedules.cs L46](../src/ClinicBooking.Application/Schedules.cs#L46) |
+| `LichLamViec.lapPhuongAnTheoQuyUoc` | [LichLamViec.cs L27](../src/ClinicBooking.Domain/LichLamViec.cs#L27) | [Schedules.cs L26](../src/ClinicBooking.Application/Schedules.cs#L26) |
+| `LichLamViec.layCaKhungGioVaTrangThai` | [LichLamViec.cs L21](../src/ClinicBooking.Domain/LichLamViec.cs#L21) | [Schedules.cs L19](../src/ClinicBooking.Application/Schedules.cs#L19) |
+| `LichLamViec.layCaVaTrangThaiTheoNgay` | [LichLamViec.cs L8](../src/ClinicBooking.Domain/LichLamViec.cs#L8) | [Lookup.cs L54](../src/ClinicBooking.Application/Lookup.cs#L54) |
+| `LichLamViec.layQuyTacVaCaTheoNgay` | [LichLamViec.cs L11](../src/ClinicBooking.Domain/LichLamViec.cs#L11) | [LichLamViec.cs L22](../src/ClinicBooking.Domain/LichLamViec.cs#L22), [ScheduleEngine.cs L52](../src/ClinicBooking.Domain/ScheduleEngine.cs#L52), [Schedules.cs L11](../src/ClinicBooking.Application/Schedules.cs#L11), [Schedules.cs L15](../src/ClinicBooking.Application/Schedules.cs#L15) |
+| `LichLamViec.taoToanBoNeuConHopLe` | [LichLamViec.cs L33](../src/ClinicBooking.Domain/LichLamViec.cs#L33) | [Schedules.cs L39](../src/ClinicBooking.Application/Schedules.cs#L39) |
+| `LichLamViec.timKetQuaYeuCau` | [LichLamViec.cs L24](../src/ClinicBooking.Domain/LichLamViec.cs#L24) | [ScheduleEngine.cs L224](../src/ClinicBooking.Domain/ScheduleEngine.cs#L224), [Schedules.cs L24](../src/ClinicBooking.Application/Schedules.cs#L24) |
+| `LichNhac.danhDauDaTaoThongBao` | [LichNhac.cs L13](../src/ClinicBooking.Domain/LichNhac.cs#L13) | [Notifications.cs L23](../src/ClinicBooking.Domain/Notifications.cs#L23) |
+| `LichNhac.denHan` | [LichNhac.cs L9](../src/ClinicBooking.Domain/LichNhac.cs#L9) | [Notifications.cs L16](../src/ClinicBooking.Domain/Notifications.cs#L16) |
+| `LichNhac.ngungNhac` | [LichNhac.cs L11](../src/ClinicBooking.Domain/LichNhac.cs#L11) | [Appointments.cs L33](../src/ClinicBooking.Domain/Appointments.cs#L33), [Notifications.cs L25](../src/ClinicBooking.Domain/Notifications.cs#L25) |
+| `ManHinhDangKy.chonDangKy` | [PersonalForms.cs L8](../src/ClinicBooking.WinForms/PersonalForms.cs#L8) | [ManHinhDangNhap.cs L28](../src/ClinicBooking.WinForms/ManHinhDangNhap.cs#L28) |
+| `MauLapTuan.khop` | [MauLapTuan.cs L9](../src/ClinicBooking.Domain/MauLapTuan.cs#L9) | [ScheduleEngine.cs L97](../src/ClinicBooking.Domain/ScheduleEngine.cs#L97) |
+| `NhatKyThaoTac.khopYeuCau` | [NhatKyThaoTac.cs L17](../src/ClinicBooking.Domain/NhatKyThaoTac.cs#L17) | [WorkSchedule.cs L20](../src/ClinicBooking.Domain/WorkSchedule.cs#L20) |
+| `NhatKyThaoTac.tao` | [NhatKyThaoTac.cs L14](../src/ClinicBooking.Domain/NhatKyThaoTac.cs#L14) | [Profiles.cs L30](../src/ClinicBooking.Domain/Profiles.cs#L30) |
+| `PhienDangNhap.thietLapPhien` | [PhienDangNhap.cs L5](../src/ClinicBooking.Domain/PhienDangNhap.cs#L5) | [Sessions.cs L53](../src/ClinicBooking.Application/Sessions.cs#L53) |
+| `QuyTacLich.giaHan` | [QuyTacLich.cs L20](../src/ClinicBooking.Domain/QuyTacLich.cs#L20) | [ScheduleEngine.cs L242](../src/ClinicBooking.Domain/ScheduleEngine.cs#L242) |
+| `QuyTacLich.khopNgay` | [QuyTacLich.cs L11](../src/ClinicBooking.Domain/QuyTacLich.cs#L11) | [ScheduleEngine.cs L45](../src/ClinicBooking.Domain/ScheduleEngine.cs#L45) |
+| `QuyTacLich.ngungApDung` | [QuyTacLich.cs L26](../src/ClinicBooking.Domain/QuyTacLich.cs#L26) | [ScheduleEngine.cs L250](../src/ClinicBooking.Domain/ScheduleEngine.cs#L250) |
+| `QuyTacLich.themMauLap` | [QuyTacLich.cs L13](../src/ClinicBooking.Domain/QuyTacLich.cs#L13) | [ScheduleEngine.cs L258](../src/ClinicBooking.Domain/ScheduleEngine.cs#L258) |
+| `SuKienLichHen.laThayDoiKhungGio` | [SuKienLichHen.cs L21](../src/ClinicBooking.Domain/SuKienLichHen.cs#L21) | [Booking.cs L19](../src/ClinicBooking.Domain/Booking.cs#L19) |
+| `SuKienLichHen.tao` | [SuKienLichHen.cs L16](../src/ClinicBooking.Domain/SuKienLichHen.cs#L16) | [Booking.cs L13](../src/ClinicBooking.Domain/Booking.cs#L13) |
+| `TaiKhoan.capNhatLienHe` | [TaiKhoan.cs L17](../src/ClinicBooking.Domain/TaiKhoan.cs#L17) | [TaiKhoan.cs L107](../src/ClinicBooking.Domain/TaiKhoan.cs#L107) |
+| `TaiKhoan.capNhatNeuDuLieuVanHienHanh` | [TaiKhoan.cs L54](../src/ClinicBooking.Domain/TaiKhoan.cs#L54) | [AccountManagement.cs L20](../src/ClinicBooking.Application/AccountManagement.cs#L20) |
+| `TaiKhoan.capNhatThongTinCaNhan` | [TaiKhoan.cs L105](../src/ClinicBooking.Domain/TaiKhoan.cs#L105) | [Profiles.cs L24](../src/ClinicBooking.Application/Profiles.cs#L24) |
+| `TaiKhoan.capTaiKhoanVaGanVaiTro` | [TaiKhoan.cs L31](../src/ClinicBooking.Domain/TaiKhoan.cs#L31) | [AccountManagement.cs L16](../src/ClinicBooking.Application/AccountManagement.cs#L16) |
+| `TaiKhoan.doiMatKhau` | [TaiKhoan.cs L23](../src/ClinicBooking.Domain/TaiKhoan.cs#L23) | [TaiKhoan.cs L117](../src/ClinicBooking.Domain/TaiKhoan.cs#L117) |
+| `TaiKhoan.doiThongTinXacThucAnToan` | [TaiKhoan.cs L115](../src/ClinicBooking.Domain/TaiKhoan.cs#L115) | [Profiles.cs L40](../src/ClinicBooking.Application/Profiles.cs#L40) |
+| `TaiKhoan.ganVaiTro` | [TaiKhoan.cs L25](../src/ClinicBooking.Domain/TaiKhoan.cs#L25) | [TaiKhoan.cs L33](../src/ClinicBooking.Domain/TaiKhoan.cs#L33), [TaiKhoan.cs L74](../src/ClinicBooking.Domain/TaiKhoan.cs#L74) |
+| `TaiKhoan.ganVaiTroVaGhiLichSu` | [TaiKhoan.cs L72](../src/ClinicBooking.Domain/TaiKhoan.cs#L72) | [AccountManagement.cs L27](../src/ClinicBooking.Application/AccountManagement.cs#L27) |
+| `TaiKhoan.kiemTraDangNhapDuyNhat` | [TaiKhoan.cs L29](../src/ClinicBooking.Domain/TaiKhoan.cs#L29) | [AccountManagement.cs L35](../src/ClinicBooking.Application/AccountManagement.cs#L35) |
+| `TaiKhoan.kiemTraMatKhauHienTai` | [TaiKhoan.cs L112](../src/ClinicBooking.Domain/TaiKhoan.cs#L112) | [Profiles.cs L38](../src/ClinicBooking.Application/Profiles.cs#L38) |
+| `TaiKhoan.kiemTraQuanTriCuoiCungVaVaiTro` | [TaiKhoan.cs L63](../src/ClinicBooking.Domain/TaiKhoan.cs#L63) | [AccountManagement.cs L41](../src/ClinicBooking.Application/AccountManagement.cs#L41) |
+| `TaiKhoan.kiemTraTonTai` | [TaiKhoan.cs L98](../src/ClinicBooking.Domain/TaiKhoan.cs#L98) | [TaiKhoan.cs L29](../src/ClinicBooking.Domain/TaiKhoan.cs#L29), [Profiles.cs L11](../src/ClinicBooking.Application/Profiles.cs#L11) |
+| `TaiKhoan.kiemTraTrungPhamViVaQuanTriCuoiCung` | [TaiKhoan.cs L43](../src/ClinicBooking.Domain/TaiKhoan.cs#L43) | [TaiKhoan.cs L56](../src/ClinicBooking.Domain/TaiKhoan.cs#L56), [AccountManagement.cs L19](../src/ClinicBooking.Application/AccountManagement.cs#L19) |
+| `TaiKhoan.layHoSoCaNhan` | [TaiKhoan.cs L103](../src/ClinicBooking.Domain/TaiKhoan.cs#L103) | [Profiles.cs L20](../src/ClinicBooking.Application/Profiles.cs#L20) |
+| `TaiKhoan.layTaiKhoanVaVaiTro` | [TaiKhoan.cs L41](../src/ClinicBooking.Domain/TaiKhoan.cs#L41) | [AccountManagement.cs L21](../src/ClinicBooking.Application/AccountManagement.cs#L21) |
+| `TaiKhoan.layThongTinQuanLyTaiKhoan` | [TaiKhoan.cs L39](../src/ClinicBooking.Domain/TaiKhoan.cs#L39) | [AccountManagement.cs L18](../src/ClinicBooking.Application/AccountManagement.cs#L18) |
+| `TaiKhoan.ngungHoatDong` | [TaiKhoan.cs L27](../src/ClinicBooking.Domain/TaiKhoan.cs#L27) | [TaiKhoan.cs L57](../src/ClinicBooking.Domain/TaiKhoan.cs#L57) |
+| `TaiKhoan.taoTaiKhoan` | [TaiKhoan.cs L100](../src/ClinicBooking.Domain/TaiKhoan.cs#L100) | [TaiKhoan.cs L34](../src/ClinicBooking.Domain/TaiKhoan.cs#L34), [Profiles.cs L12](../src/ClinicBooking.Application/Profiles.cs#L12) |
+| `TaiKhoan.xacDinhPhamViTheoVaiTro` | [TaiKhoan.cs L121](../src/ClinicBooking.Domain/TaiKhoan.cs#L121) | [Appointments.cs L15](../src/ClinicBooking.Application/Appointments.cs#L15), [Schedules.cs L10](../src/ClinicBooking.Application/Schedules.cs#L10) |
+| `TaiKhoan.xacThucVaKiemTraTrangThai` | [TaiKhoan.cs L81](../src/ClinicBooking.Domain/TaiKhoan.cs#L81) | [Sessions.cs L52](../src/ClinicBooking.Application/Sessions.cs#L52) |
+| `ThongBao.layNoiDungVaThoiDiemTao` | [ThongBao.cs L26](../src/ClinicBooking.Domain/ThongBao.cs#L26) | [Notifications.cs L21](../src/ClinicBooking.Application/Notifications.cs#L21) |
+| `ThongBao.layThongBaoTheoChuSoHuuVaThoiGian` | [ThongBao.cs L22](../src/ClinicBooking.Domain/ThongBao.cs#L22) | [Notifications.cs L12](../src/ClinicBooking.Application/Notifications.cs#L12) |
+| `ThongBao.layThongTinChuSoHuu` | [ThongBao.cs L24](../src/ClinicBooking.Domain/ThongBao.cs#L24) | [Notifications.cs L19](../src/ClinicBooking.Application/Notifications.cs#L19) |
+| `ThongBao.tao` | [ThongBao.cs L13](../src/ClinicBooking.Domain/ThongBao.cs#L13) | [Booking.cs L32](../src/ClinicBooking.Domain/Booking.cs#L32), [Notifications.cs L21](../src/ClinicBooking.Domain/Notifications.cs#L21) |
+| `ThongBao.taoThongBaoDoiVaCapNhatNhac` | [ThongBao.cs L16](../src/ClinicBooking.Domain/ThongBao.cs#L16) | [Appointments.cs L107](../src/ClinicBooking.Application/Appointments.cs#L107) |
+| `ThongBao.taoThongBaoHuyVaBoNhacChuaGui` | [ThongBao.cs L18](../src/ClinicBooking.Domain/ThongBao.cs#L18) | [Appointments.cs L106](../src/ClinicBooking.Application/Appointments.cs#L106) |
+| `ThongBao.taoXacNhanVaLapNhacTheoBR10` | [ThongBao.cs L20](../src/ClinicBooking.Domain/ThongBao.cs#L20) | [Booking.cs L54](../src/ClinicBooking.Application/Booking.cs#L54) |
+| `VaiTro.khopMa` | [VaiTro.cs L8](../src/ClinicBooking.Domain/VaiTro.cs#L8) | [Sessions.cs L42](../src/ClinicBooking.Application/Sessions.cs#L42) |

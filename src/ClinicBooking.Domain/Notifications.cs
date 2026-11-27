@@ -2,18 +2,6 @@ using System.Data;
 
 namespace ClinicBooking.Domain;
 
-public sealed partial class LichNhac
-{
-    public bool denHan(DateTime luc) => trangThaiNhac=="CHO" && luc>=thoiDiemNhac;
-    public void danhDauDaTaoThongBao() => trangThaiNhac="DA_TAO";
-}
-public sealed partial class ThongBao
-{
-    public static DataTable layThongBaoTheoChuSoHuuVaThoiGian(IClinicData d,int account) => d.Query("NoticeList",("account",account));
-    public static int? layThongTinChuSoHuu(IClinicData d,int id) => d.Query("NoticeOwner",("id",id)).First()?.Field<int>("MaTaiKhoan");
-    public static DataRow layNoiDungVaThoiDiemTao(IClinicData d,int id,int account) =>
-        d.Query("NoticeDetail",("id",id),("account",account)).First()??throw new UnauthorizedAccessException("Không thể xem thông báo này.");
-}
 public static class NotificationDelivery
 {
     public static int Scan(IClinicData d)

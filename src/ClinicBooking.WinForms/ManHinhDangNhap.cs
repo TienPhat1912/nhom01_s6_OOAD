@@ -1,4 +1,5 @@
 using ClinicBooking.Application;
+using ClinicBooking.Domain;
 
 namespace ClinicBooking.WinForms;
 
