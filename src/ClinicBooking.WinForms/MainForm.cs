@@ -19,6 +19,7 @@ internal sealed partial class MainForm : Form
         {
             AddPage("specialties","Chuyên khoa",()=>new ManHinhChuyenKhoa(context));
             AddPage("doctors","Tra cứu bác sĩ",()=>new ManHinhTraCuuBacSi(context));
+            AddPage("booking","Đặt lịch khám",()=>new ManHinhDatLich(context,ticket.Role=="NV"));
         }
         Controls.Add(bar);
         if (ticket.Role is "QTV" or "BS")

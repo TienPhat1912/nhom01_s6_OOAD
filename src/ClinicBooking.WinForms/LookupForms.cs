@@ -5,7 +5,7 @@ namespace ClinicBooking.WinForms;
 
 internal sealed class ManHinhChuyenKhoa : ClinicPage
 {
-    internal ManHinhChuyenKhoa(ClinicContext context) : base("Tra cứu chuyên khoa")
+    internal ManHinhChuyenKhoa(ClinicContext context,SlotSelection? selection=null) : base("Tra cứu chuyên khoa")
     {
         var controller=new DieuKhienChuyenKhoa(context);
         var term=Field("Tên hoặc mã",new TextBox {Name="term"});
@@ -22,15 +22,16 @@ internal sealed class ManHinhChuyenKhoa : ClinicPage
             string selected;
             try { selected=await Task.Run(()=>controller.chonChuyenKhoa(id)); }
             catch (InvalidOperationException) { await LoadRows(false); throw; }
-            using var form=new ManHinhTraCuuBacSi(context,selected);
+            using var form=new ManHinhTraCuuBacSi(context,selected,selection);
             form.ShowDialog(this);
+            if (selection?.Slot!=null) Close();
         });
     }
 }
 
 internal sealed class ManHinhTraCuuBacSi : ClinicPage
 {
-    internal ManHinhTraCuuBacSi(ClinicContext context,string initial="") : base("Tra cứu bác sĩ")
+    internal ManHinhTraCuuBacSi(ClinicContext context,string initial="",SlotSelection? selection=null) : base("Tra cứu bác sĩ")
     {
         var controller=new DieuKhienTraCuuBacSi(context);
         var specialty=Field("Chuyên khoa",new ComboBox {Name="specialty",DropDownStyle=ComboBoxStyle.DropDownList,Width=180});
@@ -58,15 +59,16 @@ internal sealed class ManHinhTraCuuBacSi : ClinicPage
             string doctor;
             try { doctor=await Task.Run(()=>controller.chonBacSi(id)); }
             catch (InvalidOperationException) { await Search(); throw; }
-            using var form=new ManHinhThongTinBacSi(context,doctor);
+            using var form=new ManHinhThongTinBacSi(context,doctor,selection);
             form.ShowDialog(this);
+            if (selection?.Slot!=null) Close();
         });
     }
 }
 
 internal sealed class ManHinhThongTinBacSi : ClinicPage
 {
-    internal ManHinhThongTinBacSi(ClinicContext context,string doctor) : base("Thông tin bác sĩ")
+    internal ManHinhThongTinBacSi(ClinicContext context,string doctor,SlotSelection? selection=null) : base("Thông tin bác sĩ")
     {
         Grid.Visible=false;
         var description=new Label { Dock=DockStyle.Fill,Padding=new Padding(24),Font=new Font(Font.FontFamily,14) };
@@ -75,8 +77,9 @@ internal sealed class ManHinhThongTinBacSi : ClinicPage
         var controller=new DieuKhienTraCuuBacSi(context);
         var slots=Action("slots","Xem khung giờ",()=>
         {
-            using var form=new ManHinhKhungGio(context,doctor);
+            using var form=new ManHinhKhungGio(context,doctor,selection);
             form.ShowDialog(this);
+            if (selection?.Slot!=null) Close();
             return Task.CompletedTask;
         });
         slots.Enabled=false;
@@ -90,7 +93,7 @@ internal sealed class ManHinhThongTinBacSi : ClinicPage
 
 internal sealed partial class ManHinhKhungGio : ClinicPage
 {
-    internal ManHinhKhungGio(ClinicContext context,string doctor) : base($"Khung giờ trống · {doctor}")
+    internal ManHinhKhungGio(ClinicContext context,string doctor,SlotSelection? selection=null) : base($"Khung giờ trống · {doctor}")
     {
         var controller=new DieuKhienKhungGio(context);
         var date=Field("Ngày khám",new DateTimePicker { Name="day",Format=DateTimePickerFormat.Short,Value=DateTime.UtcNow.AddHours(7).Date.AddDays(2) });
@@ -100,6 +103,17 @@ internal sealed partial class ManHinhKhungGio : ClinicPage
             ShowRows(await Task.Run(()=>controller.xemKhungGio(doctor,day)),"Không có khung trống. Hãy chọn ngày hoặc bác sĩ khác.");
         }
         Action("refresh","Xem giờ trống",Search);
+        if (selection!=null) Action("chooseSlot","Chọn giờ này",()=>
+        {
+            selection.Slot=Selected().Field<int>("MaKhungGio");
+            Close();
+            return Task.CompletedTask;
+        });
         Shown+=async (_,_)=>await Run(Search);
     }
+}
+
+internal sealed class SlotSelection
+{
+    internal int? Slot;
 }

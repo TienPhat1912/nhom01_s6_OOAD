@@ -1,5 +1,7 @@
 # Thiết kế giao diện
 
+UC13/14 · `ManHinhDatLich.cs` gắn hồ sơ đăng nhập hoặc cho nhân viên tra cứu rồi chọn hồ sơ. Chọn giờ khám mở UC05–08. Form hiển thị tên bệnh nhân, bác sĩ, ngày và giờ. Nút Xác nhận chỉ lưu lựa chọn đã xem.
+
 UC09–UC12 · `ManHinhLichLamViec.cs` hiển thị quy tắc và lưới ca/khung. Vai trò bác sĩ được đọc. Quản trị viên chọn hình thức, ngày/ca/thứ, phạm vi và lý do, xem phương án, sau đó xác nhận hoặc quay lại.
 
 UC05–UC08 · `LookupForms.cs` chứa các màn hình chuyên khoa, bác sĩ, thông tin công khai và khung giờ. `Shown` tải danh sách, `Tìm` lọc, `Chọn` kiểm tra lại bản ghi, `Xem giờ trống` đọc lại theo ngày. Grid chỉ đọc, trạng thái trống và lỗi hiển thị ở cuối cửa sổ.

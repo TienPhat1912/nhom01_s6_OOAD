@@ -9,7 +9,7 @@ Cập nhật file này cùng mỗi task. Các dòng khởi tạo chờ kiểm tr
 | T02 | Done | Build 0 lỗi/cảnh báo, SQL/xUnit 6/6, UI Automation trên Windows đạt đăng nhập và đăng xuất cho admin, benhnhan1, nhanvien, bacsi1. |
 | T03 | Done | Build đạt, SQL/xUnit 8/8, UI Windows đi từ UC05 đến UC08. Đã thử dữ liệu ngừng hoạt động ngay sau khi tải và bác sĩ thiếu giới thiệu. |
 | T04 | Done | Build, SQL/xUnit 10/10. Windows tạo 2 ca, đọc lại 24 khung, đóng/mở một khung, từ chối đóng khi có lịch và đóng thành công sau khi xử lý lịch. |
-| T05 | Todo | |
+| T05 | Done | SQL/xUnit 11/11, Windows tự đặt và đặt hộ thành công. Kiểm thử hai phiên tranh một khung, replay và giao nhau giữa hai bác sĩ. |
 | T06 | Todo | |
 | T07 | Todo | |
 | T08 | Todo | |
