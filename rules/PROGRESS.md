@@ -1,0 +1,30 @@
+# Tiến độ triển khai
+
+Cập nhật file này cùng mỗi task. Các dòng khởi tạo chờ kiểm tra repo ở T00.
+
+| Task | Trạng thái | Bằng chứng và ghi chú |
+| --- | --- | --- |
+| T00 | Done | Windows x64, SDK 9.0.102. Restore, build 6 project (0 lỗi/cảnh báo), xUnit 1/1 đạt. EXE WinForms khởi động có main window handle. Compose `clinicbooking-ooad` healthy tại 127.0.0.1:14331, init.sql đã chạy. |
+| T01 | In progress | Đang triển khai 14 bảng và lớp theo §5.3, §6.3. |
+| T02 | Todo | |
+| T03 | Todo | |
+| T04 | Todo | |
+| T05 | Todo | |
+| T06 | Todo | |
+| T07 | Todo | |
+| T08 | Todo | |
+| T09 | Todo | |
+| T10 | Todo | |
+| T11 | Todo | |
+| T12 | Todo | |
+
+## Nhật ký phiên
+
+- Task đang làm và phạm vi.
+- UC/BR, tên chính xác của lớp/phương thức và message/nhánh trong ảnh đã có vị trí code và test ở `docs/design-to-code.md`. Ghi phần còn thiếu hoặc đang chờ nhóm xác nhận.
+- File và entry point đã thay đổi.
+- Lệnh build/test, OS, kết quả, ảnh chụp hoặc tệp log liên quan.
+- Trạng thái M1/M2 và phần cần chạy trên Windows.
+- Điểm chặn nếu có, gồm liên kết đến file `.md` đề nghị sửa biểu đồ, phần code đang chờ và task độc lập tiếp theo.
+
+Trạng thái dùng `Todo`, `In progress`, `Needs Windows`, `Blocked` hoặc `Done`. Ghi rõ kiểm tra kỹ thuật nào đã đạt để task phụ thuộc có thể tiếp tục khi chỉ còn kiểm tra UI Windows.
