@@ -43,6 +43,7 @@ internal sealed class SqlData(SqlConnection connection,SqlTransaction? transacti
 
     public DateTime UtcNow => clock.GetUtcNow().UtcDateTime;
     public bool VerifyPassword(string password,string encoded) => PasswordHash.Verify(password,encoded);
+    public string HashPassword(string password) => PasswordHash.Create(password);
 
     public DataTable Query(string command, params (string Name,object? Value)[] parameters)
     {

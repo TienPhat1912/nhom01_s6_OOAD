@@ -50,7 +50,7 @@ public class DataTests
         using var command = connection.CreateCommand();
         command.CommandText = """
             select (select count(*) from TAIKHOAN where TenDangNhap in ('admin','nhanvien','benhnhan1','benhnhan2','bacsi1','bacsi2'))
-                 + (select count(*) from BENHNHAN)
+                 + (select count(*) from BENHNHAN b join TAIKHOAN t on b.MaTaiKhoan=t.MaTaiKhoan where t.TenDangNhap in ('benhnhan1','benhnhan2'))
                  + (select count(*) from BACSI where MaBacSi in ('BS-DEMO-A','BS-DEMO-B'));
             """;
         Assert.Equal(10,command.ExecuteScalar());

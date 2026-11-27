@@ -1,5 +1,7 @@
 # Thiết kế giao diện
 
+UC01/03/04 · `PersonalForms.cs` và `EntryForm.cs`. Đăng ký từ màn hình đăng nhập. Hồ sơ cá nhân có tải lại/bỏ thay đổi và lưu. Form đổi mật khẩu dùng hai ô ẩn và xóa giá trị sau khi thành công.
+
 UC15–18 · `ManHinhLichHen.cs` chứa danh sách theo khoảng ngày/trạng thái, xem chi tiết, chọn giờ mới, lý do và hộp xác nhận. `ManHinhTraCuuLichHen` dành cho nhân viên, tra mã/tên/điện thoại và chọn dòng trước khi xử lý.
 
 UC13/14 · `ManHinhDatLich.cs` gắn hồ sơ đăng nhập hoặc cho nhân viên tra cứu rồi chọn hồ sơ. Chọn giờ khám mở UC05–08. Form hiển thị tên bệnh nhân, bác sĩ, ngày và giờ. Nút Xác nhận chỉ lưu lựa chọn đã xem.

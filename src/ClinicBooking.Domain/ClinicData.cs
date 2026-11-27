@@ -7,6 +7,7 @@ public interface IClinicData
 {
     DataTable Query(string command, params (string Name, object? Value)[] parameters);
     bool VerifyPassword(string password, string encoded);
+    string HashPassword(string password);
     DateTime UtcNow { get; }
 }
 

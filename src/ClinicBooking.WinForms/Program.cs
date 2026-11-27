@@ -18,7 +18,7 @@ internal static class Program
             var login = new DieuKhienDangNhap(store,sessions);
             while (true)
             {
-                using var entry = new ManHinhDangNhap(login);
+                using var entry = new ManHinhDangNhap(login,new DieuKhienDangKy(store));
                 if (entry.ShowDialog() != DialogResult.OK || entry.Ticket == null) return;
                 var ticket = entry.Ticket;
                 using var workspace = new MainForm(ticket,new ClinicContext(store,sessions,ticket));

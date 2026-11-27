@@ -10,7 +10,7 @@ internal sealed class ManHinhDangNhap : Form
     private readonly Label feedback = new() { Name="feedback",AutoSize=true,MaximumSize=new Size(420,0),ForeColor=Color.Firebrick };
     internal SessionTicket? Ticket;
 
-    internal ManHinhDangNhap(DieuKhienDangNhap login)
+    internal ManHinhDangNhap(DieuKhienDangNhap login,DieuKhienDangKy registration)
     {
         Text = "Đăng nhập · Quản lý đặt lịch khám";
         StartPosition = FormStartPosition.CenterScreen;
@@ -23,6 +23,9 @@ internal sealed class ManHinhDangNhap : Form
         layout.Controls.Add(new Label { Text="Mật khẩu",AutoSize=true });
         layout.Controls.Add(password);
         layout.Controls.Add(submit);
+        var register=new Button {Name="registration",Text="Đăng ký tài khoản bệnh nhân",AutoSize=true};
+        register.Click+=(_,_)=>ManHinhDangKy.chonDangKy(this,registration);
+        layout.Controls.Add(register);
         layout.Controls.Add(feedback);
         Controls.Add(layout);
         AcceptButton = submit;

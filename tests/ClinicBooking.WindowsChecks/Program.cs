@@ -29,6 +29,7 @@ internal static partial class Program
         try
         {
             if (scenario=="M1") await M1();
+            else if (scenario=="T07") await Profile();
             else throw new ArgumentException("Kịch bản không hợp lệ.");
             result=0;
         }

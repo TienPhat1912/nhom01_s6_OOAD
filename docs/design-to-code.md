@@ -27,6 +27,9 @@ T01 · `scripts/Start-Demo.ps1 -IntegrationTest` trên SQL Server 2022, sau hai 
 
 | UC và phần ảnh | Guard và kết quả | Đường gọi | Kiểm thử |
 | --- | --- | --- | --- |
+| UC01 · 1, 2.1–2.1.4 | Sai dữ liệu, trùng định danh, thành công tạo hai bản ghi | `chonDangKy` → `dangKy` → `kiemTraThongTin`, `kiemTraTonTai`, `taoTaiKhoan`, `HoSoBenhNhan.taoHoSoBenhNhan` | `ProfileTests`, WindowsChecks.Profile đạt |
+| UC03 · 1.1–3.1.2 | Hồ sơ hiện tại, bỏ thay đổi, sai chủ, cập nhật | `xemHoSoCaNhan`, `layHoSoCaNhan`, `capNhatHoSo`, `kiemTraChuSoHuuVaThongTin`, `capNhatThongTinCaNhan` | SQL và Windows đọc lại tên mới |
+| UC04 · 2.1–2.1.3 | Sai mật khẩu cũ, mật khẩu mới vi phạm chính sách, lưu hash | `doiMatKhau`, `kiemTraMatKhauHienTai`, `kiemTraChinhSachMatKhauMoi`, `doiThongTinXacThucAnToan` | Đăng nhập lại bằng mật khẩu mới đạt |
 | UC15–16 · danh sách/chi tiết | Lọc theo vai trò và hồ sơ, đọc lại trạng thái, nhiều kết quả cần chọn | `ManHinhLichHen`, `ManHinhTraCuuLichHen` → `xemDanhSachLichHen`, `xemChiTiet` hoặc `traCuuLichHen`, `xemLichDaChon` → `timLichTheoPhamViVaTieuChi`, `timLichTrongPhamViCongViec`, `layChiTietVaTrangThaiHienTai` | `AppointmentTests`, Windows staff tra theo mã, bệnh nhân đọc lại lịch |
 | UC17 · hai ảnh 1.1–4.1.2 | Đúng BR06, lý do hỗ trợ, loại chính lịch đang đổi, giữ mã, bảo toàn khi lỗi | `moDoiLich` → `deXuatDoiLich` → `xacNhanDoiLich` → UC14 → `doiLichChuyenChoVaGhiLichSuNeuHopLe` → `doiKhungGio` → `taoThongBaoDoiVaCapNhatNhac` | `ExactTwoHoursAndReceptionCutoffs`, `RescheduleThenCancelReleasesSlotsAndPermitsClosing` |
 | UC18 · hai ảnh 1.1–4.1.2 | Từ chối sai quyền/hết hạn, cho phép hủy đã xác nhận, lặp lại không ghi thêm | `moHuyLich`, `deXuatHuyLich`, `xacNhanHuyLich`, `huyNeuDuQuyenVaBR06`, `huy`, `taoThongBaoHuyVaBoNhacChuaGui` | WindowsChecks.M1, SQL/xUnit đạt |
