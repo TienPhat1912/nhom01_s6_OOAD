@@ -16,7 +16,7 @@ Cập nhật file này cùng mỗi task. Các dòng khởi tạo chờ kiểm tr
 | T09 | Done | UC22–24, 16/16 SQL, Windows T09 đạt. Đã sửa kiểm tra phương án lịch để bỏ qua thay đổi quy tắc ngoài khoảng liên quan. |
 | T10 | Done | UC19/20, 17/17 SQL, Windows T10 đạt. |
 | T11 | Done | 18/18 SQL, Windows UC21 đạt. Hai worker khôi phục thông báo và chống lặp. |
-| T12 | Todo | |
+| T12 | Done | M1 và M2 chạy trên Windows x64 từ bản publish. 21/21 test, 14 lớp, 76 thuộc tính, 37 phương thức chương 5, 42 phần ảnh. 20 phiên × 5.012 lịch đạt ngưỡng. Down/up, backup/restore và CHECKDB đạt. [Bằng chứng](../docs/release-verification.md). |
 
 ## Nhật ký phiên
 

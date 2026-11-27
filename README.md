@@ -1,5 +1,17 @@
 # Hệ thống quản lý đặt lịch khám
 
+## Chạy bản phát hành trên Windows x64
+
+Giải nén toàn bộ `ClinicBooking-win-x64.zip`, khởi động Docker Desktop ở chế độ Linux containers rồi mở PowerShell tại thư mục vừa giải nén. Bản này đã kèm runtime .NET 9.
+
+```powershell
+./scripts/Start-Demo.ps1
+```
+
+Để diễn tập trên dữ liệu sạch mà vẫn giữ DB cũ, truyền một tên mới, ví dụ `./scripts/Start-Demo.ps1 -DatabaseName ClinicBookingDemoLan2`. Mở phiên thứ hai bằng cùng lệnh và cùng tên database. Đọc mật khẩu demo trong `docker/.env` trên máy chạy. Dừng bằng `docker compose -p clinicbooking-ooad --env-file docker/.env down`. Khởi động lại bằng script. Kịch bản cho từng vai trò nằm ở [DEMO.md](rules/DEMO.md).
+
+## Chạy từ mã nguồn
+
 Phiên WinForms hết hạn sau 8 giờ. Đặt `CLINICBOOKING_SESSION_HOURS` từ 1 đến 24 để đổi thời hạn. Thay đổi quyền hoặc khóa tài khoản có hiệu lực ở lần truy cập nghiệp vụ tiếp theo.
 
 Trên Windows x64 có .NET SDK 9 và Docker Desktop chạy Linux containers, mở PowerShell tại thư mục chứa `ClinicBooking.sln`.

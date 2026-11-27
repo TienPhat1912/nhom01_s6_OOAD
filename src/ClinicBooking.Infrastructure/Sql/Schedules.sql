@@ -16,7 +16,7 @@ select k.MaKhungGio,s.MaLichHen,N'Lịch sử' from CATHEONGAY c join KHUNGGIO k
 join SUKIENLICHHEN s on k.MaKhungGio in (s.MaKhungGioTruoc,s.MaKhungGioSau)
 where c.MaBacSi=@doctor and c.NgayLamViec between @start and @end order by MaKhungGio,MaLichHen;
 -- query Replay
-select MaDoiTuong,ChiTiet from NHATKYTHAOTAC where MaTaiKhoan=@account and ThaoTac=@op and MaYeuCau=@request;
+select MaDoiTuong,ChiTiet,MaYeuCau from NHATKYTHAOTAC where MaTaiKhoan=@account and ThaoTac=@op and MaYeuCau=@request;
 -- query LogWrite
 insert NHATKYTHAOTAC(MaTaiKhoan,ThaoTac,ThoiDiem,LoaiDoiTuong,MaDoiTuong,ChiTiet,MaYeuCau)
 values(@account,@op,@now,@kind,@result,@payload,@request);

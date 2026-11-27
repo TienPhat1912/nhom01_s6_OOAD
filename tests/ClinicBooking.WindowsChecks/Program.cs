@@ -13,14 +13,20 @@ internal static partial class Program
     [STAThread]
     static int Main(string[] args)
     {
-        var cs=new SqlConnectionStringBuilder(Environment.GetEnvironmentVariable("CLINICBOOKING_SQLSERVER"));
-        if (!cs.InitialCatalog.StartsWith("ClinicBookingTest",StringComparison.Ordinal))
-            throw new InvalidOperationException("Chỉ chạy với database test riêng.");
-        scenario=args.FirstOrDefault()??"M1";
-        System.Windows.Forms.Application.Idle+=Start;
+        Prepare(args.FirstOrDefault()??"M1");
+        if (scenario=="load") return Performance.Run().GetAwaiter().GetResult();
         var app=Assembly.Load("ClinicBooking.WinForms");
         app.EntryPoint!.Invoke(null,null);
         return result;
+    }
+
+    internal static void Prepare(string selected)
+    {
+        var cs=new SqlConnectionStringBuilder(Environment.GetEnvironmentVariable("CLINICBOOKING_SQLSERVER"));
+        if (!cs.InitialCatalog.StartsWith("ClinicBookingTest",StringComparison.Ordinal))
+            throw new InvalidOperationException("Chỉ chạy với database test riêng.");
+        scenario=selected;
+        System.Windows.Forms.Application.Idle+=Start;
     }
 
     private static async void Start(object? sender,EventArgs args)
@@ -34,6 +40,7 @@ internal static partial class Program
             else if (scenario=="T09") await Accounts();
             else if (scenario=="T10") await Reception();
             else if (scenario=="T11") await Notices();
+            else if (scenario=="Peer") await ObserveAppointment();
             else throw new ArgumentException("Kịch bản không hợp lệ.");
             result=0;
         }
@@ -57,6 +64,13 @@ internal static partial class Program
     private static async Task Click(Form f,string id)
     {
         var b=await Wait(()=>Field<Button>(f,id) is {Enabled:true} button?button:null,id);
+        if (Environment.GetEnvironmentVariable("CLINICBOOKING_UI_EVIDENCE") is string folder)
+        {
+            var file=Path.Combine(folder,scenario+"-"+f.GetType().Name+"-"+id+".png");
+            using var screenshot=new Bitmap(f.Width,f.Height);
+            f.DrawToBitmap(screenshot,new Rectangle(Point.Empty,f.Size));
+            screenshot.Save(file,System.Drawing.Imaging.ImageFormat.Png);
+        }
         f.BeginInvoke(b.PerformClick);
         await Task.Delay(120);
     }
@@ -128,6 +142,7 @@ internal static partial class Program
         var admin=await Login("admin"); await Click(admin,"schedule");
         var calendar=await Page("ManHinhLichLamViec");
         var future=DateTime.UtcNow.AddHours(7).Date.AddDays(3);
+        await Wait(()=>Field<DataGridView>(calendar,"results").DataSource as DataTable,"Tải lịch ban đầu");
         await Click(calendar,"preview"); await Confirm(); await Status(calendar,"Đã lưu");
         var list=Field<DataGridView>(calendar,"results");
         if(list.Rows.Count!=24) throw new InvalidOperationException("Thiếu 24 khung.");

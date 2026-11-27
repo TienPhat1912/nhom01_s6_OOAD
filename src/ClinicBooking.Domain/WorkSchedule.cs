@@ -59,7 +59,8 @@ public static class RequestJournal
         if (key==Guid.Empty) throw new InvalidOperationException("Thiếu mã yêu cầu.");
         var row=data.Query("Replay",("account",account),("op",op),("request",key.ToString("D"))).First();
         if (row==null) return null;
-        if (row.Field<string>("ChiTiet")!=payload) throw new InvalidOperationException("Mã yêu cầu đã dùng cho nội dung khác.");
+        var log=new NhatKyThaoTac {maYeuCau=row.Field<string>("MaYeuCau"),chiTiet=row.Field<string>("ChiTiet")};
+        if (!log.khopYeuCau(key.ToString("D")) || log.chiTiet!=payload) throw new InvalidOperationException("Mã yêu cầu đã dùng cho nội dung khác.");
         return int.Parse(row.Field<string>("MaDoiTuong")!);
     }
     public static void Save(IClinicData data,int account,string op,string kind,int result,Guid key,string payload) =>

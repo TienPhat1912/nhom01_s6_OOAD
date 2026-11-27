@@ -1,5 +1,11 @@
 # Đối chiếu thiết kế với mã nguồn
 
+## Nghiệm thu T12
+
+Đối chiếu 42 phần ảnh theo số message, màn hình nhận và mã nhánh chương 3 tại [28 luồng](design-flows.md). [Bảng ký hiệu C#](design-symbols.md) dẫn tới từng khai báo và nơi gọi thật, kể cả các delegate gắn vào WinForms. Bộ kiểm tra Roslyn kiểm tra đúng lớp và hoa/thường cho 14 lớp dữ liệu, 76 thuộc tính, 37 phương thức chương 5 và các phương thức của sơ đồ tuần tự.
+
+Các FK và unique index trong migration 001 bảo vệ đầu liên kết và giới hạn tối đa. Đường ghi `ScheduleEngine.Apply` tạo mẫu khi tạo quy tắc và đủ 12 khung khi tạo ca. `AppointmentHistory.Save` tạo sự kiện đầu cùng lịch hẹn. `GuardMatrixTests.TransactionFaultRollsBackRegistrationScheduleAndBooking` so sánh số bản ghi của 10 bảng trước và sau lỗi đặt tại AddPatient, AddSlot và LogWrite, rồi gửi lại cùng mã yêu cầu. [Kết quả chạy Windows, đo tải và phục hồi](release-verification.md).
+
 ## Lớp và dữ liệu
 
 | Nguồn | Thành phần C# | Ràng buộc | File và kiểm thử |
@@ -33,7 +39,7 @@ T01 · `scripts/Start-Demo.ps1 -IntegrationTest` trên SQL Server 2022, sau hai 
 | UC20, ảnh 37 | Từ đúng giờ kết thúc, giữ trạng thái cuối và một sự kiện. | `xemLichQuaGio` → `layTrangThaiVaGioKetThuc`, `ghiNhanKhongDen` → `kiemTraQuyenThoiDiemVaTrangThai` → `ghiKhongDenNeuVanDuDieuKien` | Build 0 lỗi, 17/17 SQL, UI nhân viên xử lý cả hai lịch. |
 | UC22, ảnh 40–41 | Vai trò nội bộ, trùng tên, liên kết bác sĩ độc quyền | `ManHinhTaiKhoan` → `deXuatCapTaiKhoan`, `xacNhanCapTaiKhoan` → `capTaiKhoanVaGanVaiTro` | AccountTests, Windows T09 |
 | UC23–24, ảnh 42–45 | Kiểm tra dữ liệu vừa sửa, quyền hiện tại, bác sĩ liên kết và quản trị viên cuối ngay trong giao dịch | `Application/AccountManagement.cs` → `Domain/AccountManagement.cs` → `Sql/AccountManagement.sql` | Hai phiên tự hạ quyền, một thành công. 16/16 SQL, build và Windows T09 đạt. |
-| UC25–28, ảnh 46–52 | Trùng mã, giấy phép, chuyên khoa thiếu, khóa ngoại và dữ liệu thay đổi được kiểm tra khi ghi. | `CatalogForms.cs` → `BacSiManagement.cs`, `ChuyenKhoaManagement.cs` → `Catalogs.cs` → `Sql/Catalog.sql` | Build 0 lỗi, 15/15 SQL, WindowsChecks T08 tạo và sửa hai danh mục. |
+| UC25–28, ảnh 46–52 | Kiểm tra mã trùng, tên bắt buộc, chuyên khoa hoạt động, lịch ảnh hưởng và dữ liệu thay đổi khi ghi. | `CatalogForms.cs` → `BacSiManagement.cs`, `ChuyenKhoaManagement.cs` → `Catalogs.cs` → `Sql/Catalog.sql` | Build 0 lỗi, 15/15 SQL, WindowsChecks T08 tạo và sửa hai danh mục. |
 | UC01 · 1, 2.1–2.1.4 | Sai dữ liệu, trùng định danh, thành công tạo hai bản ghi | `chonDangKy` → `dangKy` → `kiemTraThongTin`, `kiemTraTonTai`, `taoTaiKhoan`, `HoSoBenhNhan.taoHoSoBenhNhan` | `ProfileTests`, WindowsChecks.Profile đạt |
 | UC03 · 1.1–3.1.2 | Hồ sơ hiện tại, bỏ thay đổi, sai chủ, cập nhật | `xemHoSoCaNhan`, `layHoSoCaNhan`, `capNhatHoSo`, `kiemTraChuSoHuuVaThongTin`, `capNhatThongTinCaNhan` | SQL và Windows đọc lại tên mới |
 | UC04 · 2.1–2.1.3 | Sai mật khẩu cũ, mật khẩu mới vi phạm chính sách, lưu hash | `doiMatKhau`, `kiemTraMatKhauHienTai`, `kiemTraChinhSachMatKhauMoi`, `doiThongTinXacThucAnToan` | Đăng nhập lại bằng mật khẩu mới đạt |

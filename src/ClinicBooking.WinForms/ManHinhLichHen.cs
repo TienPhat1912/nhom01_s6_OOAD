@@ -80,8 +80,21 @@ internal class ManHinhLichHen : ClinicPage
             }
             catch (InvalidOperationException) {await LoadRows();throw;}
         }
-        Action("move","Đổi lịch",()=>Change(false));
-        Action("cancel","Hủy lịch",()=>Change(true));
+        var move=Action("move","Đổi lịch",()=>Change(false));
+        var cancel=Action("cancel","Hủy lịch",()=>Change(true));
+        void UpdateActions()
+        {
+            bool allowed=false;
+            if (Grid.SelectedRows.Count==1 && Grid.SelectedRows[0].DataBoundItem is DataRowView row)
+            {
+                var slot=new KhungGio {batDau=row.Row.Field<DateTime>("BatDau").AddHours(-7)};
+                var visit=new LichHen(slot) {trangThai=row.Row.Field<string>("TrangThai")!};
+                allowed=visit.coTheDoiHuy(DateTime.UtcNow,role=="NV");
+            }
+            move.Enabled=cancel.Enabled=allowed;
+        }
+        Grid.SelectionChanged+=(_,_)=>UpdateActions();
+        UpdateActions();
     }
 }
 

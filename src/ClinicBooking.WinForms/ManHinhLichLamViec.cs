@@ -90,10 +90,9 @@ internal sealed class ManHinhLichLamViec : ClinicPage
             }
             catch (InvalidOperationException) { await RefreshSchedule(); throw; }
         });
+        static DateTimePicker Calendar(string name,int days) => new() {Name=name,Format=DateTimePickerFormat.Custom,
+            CustomFormat="dd/MM/yyyy",Width=115,Value=DateTime.UtcNow.AddHours(7).Date.AddDays(days)};
     }
-
-    private static DateTimePicker Calendar(string name,int days) => new() {Name=name,Format=DateTimePickerFormat.Short,Width=115,
-        Value=DateTime.UtcNow.AddHours(7).Date.AddDays(days)};
 }
 
 internal sealed class ScheduleConfirmation : Form

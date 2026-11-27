@@ -29,6 +29,8 @@ public class ReceptionTests
         var first=new DieuKhienTiepNhan(TestContext.Login("nhanvien",clock));
         var second=new DieuKhienTiepNhan(TestContext.Login("nhanvien",clock));
         var selected=first.xemLichTiepNhan(a);
+        var early=new DieuKhienTiepNhan(TestContext.Login("nhanvien",new TestClock(selected.Slot.batDau.AddDays(-1))));
+        Assert.Throws<InvalidOperationException>(()=>early.xacNhanDenKham(selected,true));
         Assert.Throws<InvalidOperationException>(()=>first.xacNhanDenKham(selected,false));
         Assert.Throws<UnauthorizedAccessException>(()=>new DieuKhienTiepNhan(TestContext.Login("bacsi1")).xemLichQuaGio(a));
         var outcomes=await Task.WhenAll(Task.Run(()=>first.xacNhanDenKham(selected,true)),Task.Run(()=>second.xacNhanDenKham(selected,true)));
@@ -40,10 +42,13 @@ public class ReceptionTests
         Assert.Throws<InvalidOperationException>(()=>second.ghiNhanKhongDen(selected));
         Assert.Equal("Không đến",second.ghiNhanKhongDen(late));
         Assert.Equal("Không đến",first.ghiNhanKhongDen(late));
+        Assert.Throws<InvalidOperationException>(()=>first.xacNhanDenKham(late,true));
         Assert.Equal("Đã tiếp nhận",new DieuKhienLichHen(TestContext.Login("bacsi1")).xemChiTiet(a).Status);
         using var db=TestDatabase.Open();using var q=db.CreateCommand();
         q.CommandText="select count(*) from SUKIENLICHHEN where MaLichHen in (@a,@b) and LoaiSuKien in ('TIEPNHAN','KHONGDEN')";
         q.Parameters.AddWithValue("@a",a);q.Parameters.AddWithValue("@b",b);
         Assert.Equal(2,q.ExecuteScalar());
+        q.CommandText="select count(*) from LICHNHAC n join SUKIENLICHHEN s on s.MaSuKien=n.MaSuKien where s.MaLichHen in (@a,@b) and n.TrangThaiNhac='CHO'";
+        Assert.Equal(0,q.ExecuteScalar());
     }
 }

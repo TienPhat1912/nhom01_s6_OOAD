@@ -38,6 +38,8 @@ public class AppointmentTests
         Assert.Throws<InvalidOperationException>(()=>schedule.deNghiDong(close));
         Assert.Throws<UnauthorizedAccessException>(()=>new DieuKhienLichHen(TestContext.Login("benhnhan2")).moHuyLich(id));
         Assert.Throws<InvalidOperationException>(()=>staff.deXuatDoiLich(id,next,"",Guid.NewGuid()));
+        Assert.Throws<InvalidOperationException>(()=>appointments.deXuatDoiLich(id,old,"",Guid.NewGuid()));
+        Assert.Throws<InvalidOperationException>(()=>staff.deXuatHuyLich(id,"",Guid.NewGuid()));
         var proposal=staff.deXuatDoiLich(id,next,"Bệnh nhân yêu cầu",Guid.NewGuid());
         var closeNext=close with {SlotId=next,RequestId=Guid.NewGuid()};
         schedule.xacNhanDongKhungGio(schedule.deNghiDong(closeNext));
@@ -58,5 +60,7 @@ public class AppointmentTests
         command.CommandText="select count(*) from SUKIENLICHHEN s join THONGBAO b on b.MaSuKien=s.MaSuKien where s.MaLichHen=@id";
         command.Parameters.Add("@id",SqlDbType.Int).Value=id;
         Assert.Equal(3,command.ExecuteScalar());
+        command.CommandText="select count(*) from LICHNHAC n join SUKIENLICHHEN s on s.MaSuKien=n.MaSuKien where s.MaLichHen=@id and n.TrangThaiNhac='CHO'";
+        Assert.Equal(0,command.ExecuteScalar());
     }
 }
