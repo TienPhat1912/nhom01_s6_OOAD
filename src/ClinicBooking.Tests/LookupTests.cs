@@ -7,10 +7,11 @@ namespace ClinicBooking.Tests;
 
 internal static class TestContext
 {
-    internal static ClinicContext Login(string username)
+    internal static ClinicContext Login(string username,TimeProvider? clock=null)
     {
-        var store=new ClinicStore(new Database(Environment.GetEnvironmentVariable("CLINICBOOKING_TEST_SQL")!),TimeProvider.System);
-        var sessions=new SessionRegistry(TimeProvider.System,TimeSpan.FromHours(1));
+        clock??=TimeProvider.System;
+        var store=new ClinicStore(new Database(Environment.GetEnvironmentVariable("CLINICBOOKING_TEST_SQL")!),clock);
+        var sessions=new SessionRegistry(clock,TimeSpan.FromHours(1));
         var ticket=new DieuKhienDangNhap(store,sessions).dangNhap(username,Environment.GetEnvironmentVariable("CLINICBOOKING_DEMO_PASSWORD")!);
         return new ClinicContext(store,sessions,ticket);
     }

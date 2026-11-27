@@ -32,6 +32,7 @@ internal static partial class Program
             else if (scenario=="T07") await Profile();
             else if (scenario=="T08") await Catalog();
             else if (scenario=="T09") await Accounts();
+            else if (scenario=="T10") await Reception();
             else throw new ArgumentException("Kịch bản không hợp lệ.");
             result=0;
         }

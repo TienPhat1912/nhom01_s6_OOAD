@@ -27,6 +27,8 @@ T01 · `scripts/Start-Demo.ps1 -IntegrationTest` trên SQL Server 2022, sau hai 
 
 | UC và phần ảnh | Guard và kết quả | Đường gọi | Kiểm thử |
 | --- | --- | --- | --- |
+| UC19, ảnh 35–36 | Sai bệnh nhân, quyền, ngày hoặc đã hết giờ đều chặn. Hai phiên cùng tiếp nhận trả trạng thái hiện có. | `ManHinhTiepNhan` → `xemLichTiepNhan`, `xacNhanDenKham` → `kiemTraQuyenTrangThaiNgayVaGio` → `tiepNhanNeuVanDuDieuKien` → `tiepNhan` | ReceptionTests, Windows T10 |
+| UC20, ảnh 37 | Từ đúng giờ kết thúc, giữ trạng thái cuối và một sự kiện. | `xemLichQuaGio` → `layTrangThaiVaGioKetThuc`, `ghiNhanKhongDen` → `kiemTraQuyenThoiDiemVaTrangThai` → `ghiKhongDenNeuVanDuDieuKien` | Build 0 lỗi, 17/17 SQL, UI nhân viên xử lý cả hai lịch. |
 | UC22, ảnh 40–41 | Vai trò nội bộ, trùng tên, liên kết bác sĩ độc quyền | `ManHinhTaiKhoan` → `deXuatCapTaiKhoan`, `xacNhanCapTaiKhoan` → `capTaiKhoanVaGanVaiTro` | AccountTests, Windows T09 |
 | UC23–24, ảnh 42–45 | Kiểm tra dữ liệu vừa sửa, quyền hiện tại, bác sĩ liên kết và quản trị viên cuối ngay trong giao dịch | `Application/AccountManagement.cs` → `Domain/AccountManagement.cs` → `Sql/AccountManagement.sql` | Hai phiên tự hạ quyền, một thành công. 16/16 SQL, build và Windows T09 đạt. |
 | UC25–28, ảnh 46–52 | Trùng mã, giấy phép, chuyên khoa thiếu, khóa ngoại và dữ liệu thay đổi được kiểm tra khi ghi. | `CatalogForms.cs` → `BacSiManagement.cs`, `ChuyenKhoaManagement.cs` → `Catalogs.cs` → `Sql/Catalog.sql` | Build 0 lỗi, 15/15 SQL, WindowsChecks T08 tạo và sửa hai danh mục. |

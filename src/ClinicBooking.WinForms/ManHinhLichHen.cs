@@ -39,6 +39,17 @@ internal class ManHinhLichHen : ClinicPage
             Status.Text=$"#{id} · {a.PatientName} · {a.Doctor} · {a.Slot.batDau.AddHours(7):dd/MM HH:mm} · {a.Status} · {(a.CanChange?"Có thể đổi/hủy":"Chỉ xem")}";
         });
         if (role=="BS") return;
+        if (reception)
+        {
+            async Task Receive(bool absent)
+            {
+                using var visit=new ManHinhTiepNhan(context,Selected().Field<int>("MaLichHen"),absent);
+                visit.ShowDialog(this);
+                await LoadRows();
+            }
+            Action("arrive","Tiếp nhận",()=>Receive(false));
+            Action("absent","Không đến",()=>Receive(true));
+        }
 
         async Task Change(bool cancel)
         {

@@ -1,5 +1,7 @@
 # Thiết kế giao diện
 
+T10 chọn lịch trong màn hình tra cứu nhân viên, mở tiếp nhận hoặc Không đến, đối chiếu mã hồ sơ, tên và giờ khám trước khi xác nhận.
+
 T09 mở từ menu quản trị. Mã tài khoản dùng để tải bản hiện hành. Ba nút cấp, cập nhật và phân quyền hiển thị bản xác nhận riêng.
 
 T08 dùng hai trang danh mục quản trị, hiển thị danh sách, chọn bản ghi, nhập và xác nhận.
