@@ -1,0 +1,6 @@
+# Tài liệu nguồn
+
+- [S6_Nhom01_Lan04.docx](S6_Nhom01_Lan04.docx) — Báo cáo nhóm, gồm thiết kế hệ thống quản lý đặt lịch khám. Mở bằng trình đọc Word có hỗ trợ ảnh. Chương 4 lưu biểu đồ dưới dạng ảnh. Đọc tiếp các ảnh có chú thích “tiếp theo”, đặc biệt UC10–UC13, UC17, UC19 và các chuỗi quản trị có nhiều phần. Chương 5 và 6 có ảnh tổng thể kèm quy định chi tiết bằng bảng.
+- [261_BaoCaoCuoiKi.docx](261_BaoCaoCuoiKi.docx) — Đề chấm cuối kỳ. Đối chiếu mục “Phần demo chương trình” với [kịch bản demo](../DEMO.md) và mục “Chấm quyển báo cáo” với [bản đồ giao diện](../UI_MAP.md). Đề chấm dẫn đến assignment để biết cấu trúc file nộp.
+- [MSBuild reference for .NET Desktop SDK projects](https://learn.microsoft.com/en-us/dotnet/core/project-sdk/msbuild-props-desktop) và [SQL Server on Linux containers](https://learn.microsoft.com/en-us/sql/linux/install-upgrade/quickstart-install-docker) — Tham chiếu cấu hình SDK và SQL Server chạy qua Docker.
+- [sys.sp_getapplock](https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sp-getapplock-transact-sql) và [CREATE INDEX](https://learn.microsoft.com/en-us/sql/t-sql/statements/create-index-transact-sql) — Tham chiếu khóa giao dịch và filtered index trên SQL Server.
