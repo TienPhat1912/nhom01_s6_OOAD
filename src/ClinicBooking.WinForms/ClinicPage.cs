@@ -11,7 +11,7 @@ internal class ClinicPage : Form
         Name="results",Dock=DockStyle.Fill,ReadOnly=true,AllowUserToAddRows=false,AllowUserToDeleteRows=false,
         MultiSelect=false,SelectionMode=DataGridViewSelectionMode.FullRowSelect,AutoSizeColumnsMode=DataGridViewAutoSizeColumnsMode.DisplayedCells
     };
-    protected readonly Label Status=new() { Dock=DockStyle.Bottom,AutoSize=true,Padding=new Padding(8) };
+    protected readonly Label Status=new() { Name="status",Dock=DockStyle.Bottom,AutoSize=true,Padding=new Padding(8) };
 
     protected ClinicPage(string title)
     {

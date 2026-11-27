@@ -1,5 +1,5 @@
 # Run from the repository root after Start-Demo.ps1 -InitializeOnly in this shell.
-param([switch]$Lookup)
+param([switch]$Lookup,[switch]$Schedule)
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 Add-Type -TypeDefinition @'
@@ -49,7 +49,7 @@ foreach ($name in 'admin','benhnhan1','nhanvien','bacsi1') {
         Click-Button $window submit
         $button=Find-Element $element::RootElement $tree::Descendants (New-Object Windows.Automation.AndCondition(
             $byProcess,(New-Object Windows.Automation.PropertyCondition($element::AutomationIdProperty,'logout'))))
-        if ($Lookup -and $name -eq 'benhnhan1') {
+        if (($Lookup -and $name -eq 'benhnhan1') -or ($Schedule -and $name -eq 'admin')) {
             function AppControl($Id) {
                 Find-Element $element::RootElement $tree::Descendants (New-Object Windows.Automation.AndCondition(
                     $byProcess,(New-Object Windows.Automation.PropertyCondition($element::AutomationIdProperty,$Id))))
@@ -69,6 +69,25 @@ foreach ($name in 'admin','benhnhan1','nhanvien','bacsi1') {
                 $cell=$pattern.GetItem(0,0)
                 $rect=$cell.Current.BoundingRectangle
                 [ClinicUiClick]::Cell([IntPtr]$grid.Current.NativeWindowHandle,[int]($rect.X+6),[int]($rect.Y+6))
+            }
+            if ($Schedule -and $name -eq 'admin') {
+                if ($env:CLINICBOOKING_SQLSERVER -notmatch 'ClinicBookingTest') {throw 'Cần database kiểm thử.'}
+                Invoke-AppButton schedule
+                $null=AppControl preview
+                Start-Sleep -Milliseconds 500
+                Invoke-AppButton preview
+                $null=AppControl proposal
+                Invoke-AppButton confirm
+                $deadline=[datetime]::UtcNow.AddSeconds(12)
+                do {
+                    $message=(AppControl status).Current.Name
+                    if ($message -match 'mã|phương án|ph.{1,3}ng .n' -and $message -match '\d') {break}
+                    Start-Sleep -Milliseconds 150
+                } while ([datetime]::UtcNow -lt $deadline)
+                $grid=AppControl results
+                if ($grid.GetCurrentPattern([Windows.Automation.GridPattern]::Pattern).Current.RowCount -ne 24) {throw "Cần 24 khung sau khi xác nhận tạo lịch. $message"}
+                Write-Output 'UC09/10: Windows preview + confirm, 24 slots OK'
+                continue
             }
             Invoke-AppButton specialties
             Select-FirstRow
