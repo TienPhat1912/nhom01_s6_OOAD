@@ -10,7 +10,7 @@ Cập nhật file này cùng mỗi task. Các dòng khởi tạo chờ kiểm tr
 | T03 | Done | Build đạt, SQL/xUnit 8/8, UI Windows đi từ UC05 đến UC08. Đã thử dữ liệu ngừng hoạt động ngay sau khi tải và bác sĩ thiếu giới thiệu. |
 | T04 | Done | Build, SQL/xUnit 10/10. Windows tạo 2 ca, đọc lại 24 khung, đóng/mở một khung, từ chối đóng khi có lịch và đóng thành công sau khi xử lý lịch. |
 | T05 | Done | SQL/xUnit 11/11, Windows tự đặt và đặt hộ thành công. Kiểm thử hai phiên tranh một khung, replay và giao nhau giữa hai bác sĩ. |
-| T06 | Todo | |
+| T06 | Done | Build 0 cảnh báo, SQL/xUnit 13/13. Windows thật chạy UC15/16/17/18, đọc lại lịch Đã hủy rồi quản trị viên đóng lại khung thành công. |
 | T07 | Todo | |
 | T08 | Todo | |
 | T09 | Todo | |

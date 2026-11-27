@@ -1,5 +1,7 @@
 # Thiết kế giao diện
 
+UC15–18 · `ManHinhLichHen.cs` chứa danh sách theo khoảng ngày/trạng thái, xem chi tiết, chọn giờ mới, lý do và hộp xác nhận. `ManHinhTraCuuLichHen` dành cho nhân viên, tra mã/tên/điện thoại và chọn dòng trước khi xử lý.
+
 UC13/14 · `ManHinhDatLich.cs` gắn hồ sơ đăng nhập hoặc cho nhân viên tra cứu rồi chọn hồ sơ. Chọn giờ khám mở UC05–08. Form hiển thị tên bệnh nhân, bác sĩ, ngày và giờ. Nút Xác nhận chỉ lưu lựa chọn đã xem.
 
 UC09–UC12 · `ManHinhLichLamViec.cs` hiển thị quy tắc và lưới ca/khung. Vai trò bác sĩ được đọc. Quản trị viên chọn hình thức, ngày/ca/thứ, phạm vi và lý do, xem phương án, sau đó xác nhận hoặc quay lại.

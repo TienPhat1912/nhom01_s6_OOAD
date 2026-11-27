@@ -84,6 +84,7 @@ public sealed partial class TaiKhoan
         {
             "BS" when ownDoctor!=null && (selected=="" || selected==ownDoctor) => ownDoctor,
             "QTV" when !string.IsNullOrWhiteSpace(selected) => selected,
+            "BN" or "NV" when selected=="" => "",
             _ => throw new UnauthorizedAccessException("Ngoài phạm vi lịch làm việc.")
         };
 }
