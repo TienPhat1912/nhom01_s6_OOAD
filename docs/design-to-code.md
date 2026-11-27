@@ -4,8 +4,24 @@
 
 | Nguồn | Thành phần C# | Ràng buộc | File và kiểm thử |
 | --- | --- | --- | --- |
+| §5.3.1 · `VaiTro` | `maVaiTro`, `tenVaiTro` | VAITRO · PK | [VaiTro.cs](../src/ClinicBooking.Domain/VaiTro.cs), [migration 001](../src/ClinicBooking.DbTool/Sql/001-schema.sql) |
+| §5.3.2 · `TaiKhoan` | `maTaiKhoan`, `maVaiTro`, `tenDangNhap`, `matKhauBam`, `tenHienThi`, `email`, `soDienThoai`, `dangHoatDong` | TAIKHOAN · PK, FK VaiTro | [TaiKhoan.cs](../src/ClinicBooking.Domain/TaiKhoan.cs), [migration 001](../src/ClinicBooking.DbTool/Sql/001-schema.sql) |
+| §5.3.3 · `BenhNhan` | `maBenhNhan`, `maTaiKhoan`, `hoTen`, `ngaySinh` | BENHNHAN · PK, FK TaiKhoan | [BenhNhan.cs](../src/ClinicBooking.Domain/BenhNhan.cs), [migration 001](../src/ClinicBooking.DbTool/Sql/001-schema.sql) |
+| §5.3.4 · `ChuyenKhoa` | `maChuyenKhoa`, `tenChuyenKhoa`, `moTa`, `dangHoatDong` | CHUYENKHOA · PK | [ChuyenKhoa.cs](../src/ClinicBooking.Domain/ChuyenKhoa.cs), [migration 001](../src/ClinicBooking.DbTool/Sql/001-schema.sql) |
+| §5.3.5 · `BacSi` | `maBacSi`, `maChuyenKhoa`, `maTaiKhoan`, `hoTen`, `gioiThieu`, `dangHoatDong` | BACSI · PK, FK ChuyenKhoa, TaiKhoan | [BacSi.cs](../src/ClinicBooking.Domain/BacSi.cs), [migration 001](../src/ClinicBooking.DbTool/Sql/001-schema.sql) |
+| §5.3.6 · `QuyTacLich` | `maQuyTac`, `maBacSi`, `tuNgay`, `denNgay`, `dangApDung` | QUYTACLICH · PK, FK BacSi | [QuyTacLich.cs](../src/ClinicBooking.Domain/QuyTacLich.cs), [migration 001](../src/ClinicBooking.DbTool/Sql/001-schema.sql) |
+| §5.3.7 · `MauLapTuan` | `maQuyTac`, `thuTrongTuan`, `maCa` | MAULAPTUAN · PK, FK QuyTacLich | [MauLapTuan.cs](../src/ClinicBooking.Domain/MauLapTuan.cs), [migration 001](../src/ClinicBooking.DbTool/Sql/001-schema.sql) |
+| §5.3.8 · `CaTheoNgay` | `maCaNgay`, `maBacSi`, `maQuyTacNguon`, `ngayLamViec`, `maCa`, `batDau`, `ketThuc`, `dangMo`, `daChinhRieng` | CATHEONGAY · PK, FK BacSi | [CaTheoNgay.cs](../src/ClinicBooking.Domain/CaTheoNgay.cs), [migration 001](../src/ClinicBooking.DbTool/Sql/001-schema.sql) |
+| §5.3.9 · `KhungGio` | `maKhungGio`, `maCaNgay`, `batDau`, `ketThuc`, `dangMo` | KHUNGGIO · PK, FK CaTheoNgay | [KhungGio.cs](../src/ClinicBooking.Domain/KhungGio.cs), [migration 001](../src/ClinicBooking.DbTool/Sql/001-schema.sql) |
+| §5.3.10 · `LichHen` | `maLichHen`, `maBenhNhan`, `maKhungGio`, `trangThai` | LICHHEN · PK, FK BenhNhan, KhungGio | [LichHen.cs](../src/ClinicBooking.Domain/LichHen.cs), [migration 001](../src/ClinicBooking.DbTool/Sql/001-schema.sql) |
+| §5.3.11 · `SuKienLichHen` | `maSuKien`, `maLichHen`, `maTaiKhoan`, `loaiSuKien`, `thoiDiem`, `trangThaiTruoc`, `trangThaiSau`, `maKhungGioTruoc`, `maKhungGioSau`, `lyDo` | SUKIENLICHHEN · PK, FK LichHen, TaiKhoan, KhungGio | [SuKienLichHen.cs](../src/ClinicBooking.Domain/SuKienLichHen.cs), [migration 001](../src/ClinicBooking.DbTool/Sql/001-schema.sql) |
+| §5.3.12 · `LichNhac` | `maSuKien`, `thoiDiemNhac`, `trangThaiNhac` | LICHNHAC · PK, FK SuKienLichHen | [LichNhac.cs](../src/ClinicBooking.Domain/LichNhac.cs), [migration 001](../src/ClinicBooking.DbTool/Sql/001-schema.sql) |
+| §5.3.13 · `ThongBao` | `maThongBao`, `maSuKien`, `loaiThongBao`, `noiDung`, `thoiDiemTao` | THONGBAO · PK, FK SuKienLichHen | [ThongBao.cs](../src/ClinicBooking.Domain/ThongBao.cs), [migration 001](../src/ClinicBooking.DbTool/Sql/001-schema.sql) |
+| §5.3.14 · `NhatKyThaoTac` | `maNhatKy`, `maTaiKhoan`, `thaoTac`, `thoiDiem`, `loaiDoiTuong`, `maDoiTuong`, `chiTiet`, `maYeuCau` | NHATKYTHAOTAC · PK, FK TaiKhoan | [NhatKyThaoTac.cs](../src/ClinicBooking.Domain/NhatKyThaoTac.cs), [migration 001](../src/ClinicBooking.DbTool/Sql/001-schema.sql) |
 
 ## Thông điệp và nhánh
+
+T01 · `scripts/Start-Demo.ps1 -IntegrationTest` trên SQL Server 2022, sau hai lần migrate và seed. Build 0 lỗi/cảnh báo, 5/5 test đạt. `DataTests` kiểm tra salt/hash, FK bệnh nhân, UQ hồ sơ, filtered index hai trạng thái chiếm, tham chiếu sau hủy, quyền runtime và rollback. Quan hệ ca–quy tắc nguồn có FK ghép cùng bác sĩ. Bội số tối thiểu của nhóm nhiều bản ghi được kiểm tra tiếp theo đường ghi ở task nghiệp vụ.
 
 | UC và phần ảnh | Guard và kết quả | Đường gọi | Kiểm thử |
 | --- | --- | --- | --- |

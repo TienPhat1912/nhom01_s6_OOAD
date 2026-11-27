@@ -5,7 +5,7 @@ Cập nhật file này cùng mỗi task. Các dòng khởi tạo chờ kiểm tr
 | Task | Trạng thái | Bằng chứng và ghi chú |
 | --- | --- | --- |
 | T00 | Done | Windows x64, SDK 9.0.102. Restore, build 6 project (0 lỗi/cảnh báo), xUnit 1/1 đạt. EXE WinForms khởi động có main window handle. Compose `clinicbooking-ooad` healthy tại 127.0.0.1:14331, init.sql đã chạy. |
-| T01 | In progress | Đang triển khai 14 bảng và lớp theo §5.3, §6.3. |
+| T01 | Done | 14 entity, migration 001, login runtime, seed tương đối và fixture. Build đạt, kiểm thử 5/5 trên database test mới, migrate/seed lặp thành công. [Vị trí code](../docs/design-to-code.md). |
 | T02 | Todo | |
 | T03 | Todo | |
 | T04 | Todo | |
