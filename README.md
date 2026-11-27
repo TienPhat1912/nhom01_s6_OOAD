@@ -1,5 +1,7 @@
 # Hệ thống quản lý đặt lịch khám
 
+Phiên WinForms hết hạn sau 8 giờ. Đặt `CLINICBOOKING_SESSION_HOURS` từ 1 đến 24 để đổi thời hạn. Thay đổi quyền hoặc khóa tài khoản có hiệu lực ở lần truy cập nghiệp vụ tiếp theo.
+
 Trên Windows x64 có .NET SDK 9 và Docker Desktop chạy Linux containers, mở PowerShell tại thư mục chứa `ClinicBooking.sln`.
 
 ```powershell

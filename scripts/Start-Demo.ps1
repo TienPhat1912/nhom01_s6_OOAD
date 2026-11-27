@@ -52,6 +52,7 @@ try {
         $env:CLINICBOOKING_TEST_SQL = $env:CLINICBOOKING_SQLSERVER
         Invoke-Checked { dotnet test --no-build -m:1 }
     } elseif (!$InitializeOnly) {
+        Remove-Item Env:CLINICBOOKING_SQLSERVER_ADMIN,Env:CLINICBOOKING_APP_PASSWORD,Env:CLINICBOOKING_DEMO_PASSWORD -ErrorAction SilentlyContinue
         Invoke-Checked { dotnet run --no-build --project src/ClinicBooking.WinForms }
     }
 } finally { Pop-Location }

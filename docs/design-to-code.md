@@ -25,6 +25,8 @@ T01 · `scripts/Start-Demo.ps1 -IntegrationTest` trên SQL Server 2022, sau hai 
 
 | UC và phần ảnh | Guard và kết quả | Đường gọi | Kiểm thử |
 | --- | --- | --- | --- |
+| UC02 · §4.2.1 · 2.1, 2.1.1 | Sai thông tin trả lỗi chung, đúng mật khẩu mới xét khóa | `ManHinhDangNhap.submit.Click` → `DieuKhienDangNhap.dangNhap` → `TaiKhoan.xacThucVaKiemTraTrangThai` → `AccountByLogin` | `LoginTests` chạy SQL thật, đạt |
+| UC02 · 2.1.2 | Tài khoản hoạt động có phiên theo vai trò, thoát trả về đăng nhập | `PhienDangNhap.thietLapPhien`, `SessionRegistry.Require/SignOut`, `MainForm` | `Test-LoginWindows.ps1` đăng nhập và đăng xuất đủ bốn vai trò. `LoginTests` thử hết hạn, khóa và truy cập sai quyền |
 
 ## Hạ tầng T00
 
