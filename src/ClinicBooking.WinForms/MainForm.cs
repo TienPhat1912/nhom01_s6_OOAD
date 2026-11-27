@@ -29,6 +29,11 @@ internal sealed partial class MainForm : Form
         if (ticket.Role is "BN" or "NV" or "BS")
             AddPage("appointments","Lịch hẹn",()=>new ManHinhLichHen(context,ticket.Role));
         if (ticket.Role=="NV") AddPage("reception","Tra cứu lịch hẹn",()=>new ManHinhTraCuuLichHen(context));
+        if (ticket.Role=="QTV")
+        {
+            AddPage("catalogDoctors","Quản lý bác sĩ",()=>new QuanTri.ManHinhBacSi(new DieuKhienBacSi(context)));
+            AddPage("catalogSpecialties","Quản lý chuyên khoa",()=>new QuanTri.ManHinhChuyenKhoa(new DieuKhienChuyenKhoa(context)));
+        }
 
         void AddPage(string id,string caption,Func<Form> create)
         {

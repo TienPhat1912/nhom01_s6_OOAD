@@ -3,7 +3,7 @@ using ClinicBooking.Domain;
 
 namespace ClinicBooking.Application;
 
-public sealed class DieuKhienChuyenKhoa(ClinicContext context)
+public sealed partial class DieuKhienChuyenKhoa(ClinicContext context)
 {
     public DataTable moTraCuu() => context.Read((data,_)=>ChuyenKhoa.layChuyenKhoaHoatDong(data),"BN","NV");
     public DataTable traCuu(string term) => context.Read((data,_)=>ChuyenKhoa.timChuyenKhoaHoatDong(data,term),"BN","NV");

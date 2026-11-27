@@ -1,5 +1,7 @@
 # Thiết kế giao diện
 
+T08 dùng hai trang danh mục quản trị, hiển thị danh sách, chọn bản ghi, nhập và xác nhận.
+
 UC01/03/04 · `PersonalForms.cs` và `EntryForm.cs`. Đăng ký từ màn hình đăng nhập. Hồ sơ cá nhân có tải lại/bỏ thay đổi và lưu. Form đổi mật khẩu dùng hai ô ẩn và xóa giá trị sau khi thành công.
 
 UC15–18 · `ManHinhLichHen.cs` chứa danh sách theo khoảng ngày/trạng thái, xem chi tiết, chọn giờ mới, lý do và hộp xác nhận. `ManHinhTraCuuLichHen` dành cho nhân viên, tra mã/tên/điện thoại và chọn dòng trước khi xử lý.

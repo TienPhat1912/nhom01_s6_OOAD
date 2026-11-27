@@ -12,7 +12,7 @@ Cập nhật file này cùng mỗi task. Các dòng khởi tạo chờ kiểm tr
 | T05 | Done | SQL/xUnit 11/11, Windows tự đặt và đặt hộ thành công. Kiểm thử hai phiên tranh một khung, replay và giao nhau giữa hai bác sĩ. |
 | T06 | Done | Build 0 cảnh báo, SQL/xUnit 13/13. Windows thật chạy UC15/16/17/18, đọc lại lịch Đã hủy rồi quản trị viên đóng lại khung thành công. |
 | T07 | Done | Build, SQL/xUnit 14/14. Windows đăng ký, thử trùng, sửa hồ sơ, thử mật khẩu cũ sai, đổi thành công và đăng nhập lại. |
-| T08 | Todo | |
+| T08 | Done | UC25–28. Build, SQL 15/15 và Windows T08 đạt. |
 | T09 | Todo | |
 | T10 | Todo | |
 | T11 | Todo | |

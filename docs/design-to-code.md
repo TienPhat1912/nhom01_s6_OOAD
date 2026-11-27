@@ -27,6 +27,7 @@ T01 · `scripts/Start-Demo.ps1 -IntegrationTest` trên SQL Server 2022, sau hai 
 
 | UC và phần ảnh | Guard và kết quả | Đường gọi | Kiểm thử |
 | --- | --- | --- | --- |
+| UC25–28, ảnh 46–52 | Trùng mã, giấy phép, chuyên khoa thiếu, khóa ngoại và dữ liệu thay đổi được kiểm tra khi ghi. | `CatalogForms.cs` → `BacSiManagement.cs`, `ChuyenKhoaManagement.cs` → `Catalogs.cs` → `Sql/Catalog.sql` | Build 0 lỗi, 15/15 SQL, WindowsChecks T08 tạo và sửa hai danh mục. |
 | UC01 · 1, 2.1–2.1.4 | Sai dữ liệu, trùng định danh, thành công tạo hai bản ghi | `chonDangKy` → `dangKy` → `kiemTraThongTin`, `kiemTraTonTai`, `taoTaiKhoan`, `HoSoBenhNhan.taoHoSoBenhNhan` | `ProfileTests`, WindowsChecks.Profile đạt |
 | UC03 · 1.1–3.1.2 | Hồ sơ hiện tại, bỏ thay đổi, sai chủ, cập nhật | `xemHoSoCaNhan`, `layHoSoCaNhan`, `capNhatHoSo`, `kiemTraChuSoHuuVaThongTin`, `capNhatThongTinCaNhan` | SQL và Windows đọc lại tên mới |
 | UC04 · 2.1–2.1.3 | Sai mật khẩu cũ, mật khẩu mới vi phạm chính sách, lưu hash | `doiMatKhau`, `kiemTraMatKhauHienTai`, `kiemTraChinhSachMatKhauMoi`, `doiThongTinXacThucAnToan` | Đăng nhập lại bằng mật khẩu mới đạt |

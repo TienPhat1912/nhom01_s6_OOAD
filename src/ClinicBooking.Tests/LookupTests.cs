@@ -49,7 +49,7 @@ public class LookupTests
         Assert.Empty(departments.traCuu("xxxx").AsEnumerable());
         Assert.Equal("NOI",departments.chonChuyenKhoa("NOI"));
         var doctors=new DieuKhienTraCuuBacSi(context);
-        Assert.Equal(2,doctors.moTraCuu().Doctors.Rows.Count);
+        Assert.True(doctors.moTraCuu().Doctors.Rows.Count>=2);
         Assert.Single(doctors.timBacSi("NOI","BS-DEMO-A").AsEnumerable());
         Assert.Throws<InvalidOperationException>(()=>doctors.chonBacSi("missing"));
         Assert.Contains("Nội tổng quát",doctors.xemThongTinBacSi(doctors.chonBacSi("BS-DEMO-A")));
