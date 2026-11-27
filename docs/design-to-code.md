@@ -27,6 +27,8 @@ T01 · `scripts/Start-Demo.ps1 -IntegrationTest` trên SQL Server 2022, sau hai 
 
 | UC và phần ảnh | Guard và kết quả | Đường gọi | Kiểm thử |
 | --- | --- | --- | --- |
+| UC22, ảnh 40–41 | Vai trò nội bộ, trùng tên, liên kết bác sĩ độc quyền | `ManHinhTaiKhoan` → `deXuatCapTaiKhoan`, `xacNhanCapTaiKhoan` → `capTaiKhoanVaGanVaiTro` | AccountTests, Windows T09 |
+| UC23–24, ảnh 42–45 | Kiểm tra dữ liệu vừa sửa, quyền hiện tại, bác sĩ liên kết và quản trị viên cuối ngay trong giao dịch | `Application/AccountManagement.cs` → `Domain/AccountManagement.cs` → `Sql/AccountManagement.sql` | Hai phiên tự hạ quyền, một thành công. 16/16 SQL, build và Windows T09 đạt. |
 | UC25–28, ảnh 46–52 | Trùng mã, giấy phép, chuyên khoa thiếu, khóa ngoại và dữ liệu thay đổi được kiểm tra khi ghi. | `CatalogForms.cs` → `BacSiManagement.cs`, `ChuyenKhoaManagement.cs` → `Catalogs.cs` → `Sql/Catalog.sql` | Build 0 lỗi, 15/15 SQL, WindowsChecks T08 tạo và sửa hai danh mục. |
 | UC01 · 1, 2.1–2.1.4 | Sai dữ liệu, trùng định danh, thành công tạo hai bản ghi | `chonDangKy` → `dangKy` → `kiemTraThongTin`, `kiemTraTonTai`, `taoTaiKhoan`, `HoSoBenhNhan.taoHoSoBenhNhan` | `ProfileTests`, WindowsChecks.Profile đạt |
 | UC03 · 1.1–3.1.2 | Hồ sơ hiện tại, bỏ thay đổi, sai chủ, cập nhật | `xemHoSoCaNhan`, `layHoSoCaNhan`, `capNhatHoSo`, `kiemTraChuSoHuuVaThongTin`, `capNhatThongTinCaNhan` | SQL và Windows đọc lại tên mới |

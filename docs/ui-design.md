@@ -1,5 +1,7 @@
 # Thiết kế giao diện
 
+T09 mở từ menu quản trị. Mã tài khoản dùng để tải bản hiện hành. Ba nút cấp, cập nhật và phân quyền hiển thị bản xác nhận riêng.
+
 T08 dùng hai trang danh mục quản trị, hiển thị danh sách, chọn bản ghi, nhập và xác nhận.
 
 UC01/03/04 · `PersonalForms.cs` và `EntryForm.cs`. Đăng ký từ màn hình đăng nhập. Hồ sơ cá nhân có tải lại/bỏ thay đổi và lưu. Form đổi mật khẩu dùng hai ô ẩn và xóa giá trị sau khi thành công.

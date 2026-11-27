@@ -31,6 +31,7 @@ internal sealed partial class MainForm : Form
         if (ticket.Role=="NV") AddPage("reception","Tra cứu lịch hẹn",()=>new ManHinhTraCuuLichHen(context));
         if (ticket.Role=="QTV")
         {
+            AddPage("accounts","Tài khoản và phân quyền",()=>new ManHinhTaiKhoan(context));
             AddPage("catalogDoctors","Quản lý bác sĩ",()=>new QuanTri.ManHinhBacSi(new DieuKhienBacSi(context)));
             AddPage("catalogSpecialties","Quản lý chuyên khoa",()=>new QuanTri.ManHinhChuyenKhoa(new DieuKhienChuyenKhoa(context)));
         }

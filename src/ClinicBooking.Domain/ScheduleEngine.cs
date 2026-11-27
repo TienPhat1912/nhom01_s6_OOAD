@@ -212,7 +212,9 @@ public sealed class ScheduleEngine
         if (request.Mode==ScheduleMode.Extend) description.Add($"Gia hạn đến {request.End:dd/MM/yyyy}");
         if (request.Mode is ScheduleMode.Close or ScheduleMode.Reopen or ScheduleMode.Move)
             description.Add($"{request.Mode switch {ScheduleMode.Close=>"Đóng",ScheduleMode.Reopen=>"Mở lại",_=>"Chuyển ca"}} · ca #{request.ShiftId}, {targets.Count} khung · {request.Reason}");
-        var bytes=JsonSerializer.SerializeToUtf8Bytes(new {request, rows=view.Slots.AsEnumerable().Select(r=>r.ItemArray), rules=view.Rules.AsEnumerable().Select(r=>r.ItemArray),description});
+        var relevantRules=view.Rules.AsEnumerable().Where(r=>r.Field<int>("MaQuyTac")==request.RuleId ||
+            DateOnly.FromDateTime(r.Field<DateTime>("TuNgay"))<=rangeEnd && DateOnly.FromDateTime(r.Field<DateTime>("DenNgay"))>=rangeStart);
+        var bytes=JsonSerializer.SerializeToUtf8Bytes(new {request, rows=view.Slots.AsEnumerable().Select(r=>r.ItemArray), rules=relevantRules.Select(r=>r.ItemArray),description});
         return new(request,Convert.ToHexString(SHA256.HashData(bytes)),string.Join(Environment.NewLine,description));
     }
 

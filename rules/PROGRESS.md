@@ -13,7 +13,7 @@ Cập nhật file này cùng mỗi task. Các dòng khởi tạo chờ kiểm tr
 | T06 | Done | Build 0 cảnh báo, SQL/xUnit 13/13. Windows thật chạy UC15/16/17/18, đọc lại lịch Đã hủy rồi quản trị viên đóng lại khung thành công. |
 | T07 | Done | Build, SQL/xUnit 14/14. Windows đăng ký, thử trùng, sửa hồ sơ, thử mật khẩu cũ sai, đổi thành công và đăng nhập lại. |
 | T08 | Done | UC25–28. Build, SQL 15/15 và Windows T08 đạt. |
-| T09 | Todo | |
+| T09 | Done | UC22–24, 16/16 SQL, Windows T09 đạt. Đã sửa kiểm tra phương án lịch để bỏ qua thay đổi quy tắc ngoài khoảng liên quan. |
 | T10 | Todo | |
 | T11 | Todo | |
 | T12 | Todo | |
