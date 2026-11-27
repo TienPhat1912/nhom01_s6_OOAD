@@ -16,6 +16,10 @@ internal static class Program
             var hours = Environment.GetEnvironmentVariable("CLINICBOOKING_SESSION_HOURS");
             var sessions = new SessionRegistry(clock,TimeSpan.FromHours(int.TryParse(hours,out var n) && n is >=1 and <=24 ? n : 8));
             var login = new DieuKhienDangNhap(store,sessions);
+            using var stopping=new CancellationTokenSource();
+            var worker=Task.Run(()=>new NotificationWorker(store).Run(stopping.Token));
+            try
+            {
             while (true)
             {
                 using var entry = new ManHinhDangNhap(login,new DieuKhienDangKy(store));
@@ -25,6 +29,8 @@ internal static class Program
                 try { if (workspace.ShowDialog() != DialogResult.Retry) return; }
                 finally { sessions.SignOut(ticket); }
             }
+            }
+            finally {stopping.Cancel();worker.GetAwaiter().GetResult();}
         }
         catch (InvalidOperationException ex) { MessageBox.Show(ex.Message,"Cấu hình ứng dụng"); }
     }

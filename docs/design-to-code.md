@@ -27,6 +27,8 @@ T01 · `scripts/Start-Demo.ps1 -IntegrationTest` trên SQL Server 2022, sau hai 
 
 | UC và phần ảnh | Guard và kết quả | Đường gọi | Kiểm thử |
 | --- | --- | --- | --- |
+| UC21, ảnh 38–39 | Chủ sở hữu được đọc nội dung lịch sử, mở UC15 để đọc trạng thái hiện hành. Sai chủ bị từ chối trước khi trả nội dung. | `ManHinhThongBao` → `DieuKhienThongBao` → `ThongBao` trong `Notifications.cs` | NotificationTests, Windows T11 |
+| BR10, D04 | Ghi thông báo sau commit, quét bù lúc khởi động và mỗi 15 giây. Đến hạn đọc lại sự kiện, lịch và khung trong cùng transaction. | `NotificationWorker` → `NotificationDelivery.Scan` → `denHan`, `danhDauDaTaoThongBao` hoặc `ngungNhac` | 18/18 SQL. Hai worker, lỗi sau AddNotice, biên đúng 1 giờ, mở quá muộn. |
 | UC19, ảnh 35–36 | Sai bệnh nhân, quyền, ngày hoặc đã hết giờ đều chặn. Hai phiên cùng tiếp nhận trả trạng thái hiện có. | `ManHinhTiepNhan` → `xemLichTiepNhan`, `xacNhanDenKham` → `kiemTraQuyenTrangThaiNgayVaGio` → `tiepNhanNeuVanDuDieuKien` → `tiepNhan` | ReceptionTests, Windows T10 |
 | UC20, ảnh 37 | Từ đúng giờ kết thúc, giữ trạng thái cuối và một sự kiện. | `xemLichQuaGio` → `layTrangThaiVaGioKetThuc`, `ghiNhanKhongDen` → `kiemTraQuyenThoiDiemVaTrangThai` → `ghiKhongDenNeuVanDuDieuKien` | Build 0 lỗi, 17/17 SQL, UI nhân viên xử lý cả hai lịch. |
 | UC22, ảnh 40–41 | Vai trò nội bộ, trùng tên, liên kết bác sĩ độc quyền | `ManHinhTaiKhoan` → `deXuatCapTaiKhoan`, `xacNhanCapTaiKhoan` → `capTaiKhoanVaGanVaiTro` | AccountTests, Windows T09 |
