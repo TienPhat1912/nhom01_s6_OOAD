@@ -1,6 +1,23 @@
 # Run from the repository root after Start-Demo.ps1 -InitializeOnly in this shell.
+param([switch]$Lookup)
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class ClinicUiClick {
+    [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr window,uint message,IntPtr w,IntPtr l);
+    [StructLayout(LayoutKind.Sequential)] public struct Point { public int X,Y; }
+    [DllImport("user32.dll")] static extern bool ScreenToClient(IntPtr window,ref Point point);
+    public static void Cell(IntPtr window,int x,int y) {
+        var point=new Point {X=x,Y=y};
+        ScreenToClient(window,ref point);
+        var pos=new IntPtr((point.Y<<16)|(point.X&0xffff));
+        PostMessage(window,0x201,new IntPtr(1),pos);
+        PostMessage(window,0x202,IntPtr.Zero,pos);
+    }
+}
+'@
 $element=[Windows.Automation.AutomationElement]
 $tree=[Windows.Automation.TreeScope]
 function Find-Element($Root,$Scope,$Condition) {
@@ -32,6 +49,50 @@ foreach ($name in 'admin','benhnhan1','nhanvien','bacsi1') {
         Click-Button $window submit
         $button=Find-Element $element::RootElement $tree::Descendants (New-Object Windows.Automation.AndCondition(
             $byProcess,(New-Object Windows.Automation.PropertyCondition($element::AutomationIdProperty,'logout'))))
+        if ($Lookup -and $name -eq 'benhnhan1') {
+            function AppControl($Id) {
+                Find-Element $element::RootElement $tree::Descendants (New-Object Windows.Automation.AndCondition(
+                    $byProcess,(New-Object Windows.Automation.PropertyCondition($element::AutomationIdProperty,$Id))))
+            }
+            function Invoke-AppButton($Id) {
+                $control=AppControl $Id
+                [void][ClinicUiClick]::PostMessage([IntPtr]$control.Current.NativeWindowHandle,0x00F5,[IntPtr]::Zero,[IntPtr]::Zero)
+            }
+            function Select-FirstRow {
+                $grid=AppControl results
+                $deadline=[datetime]::UtcNow.AddSeconds(10)
+                do {
+                    $pattern=$grid.GetCurrentPattern([Windows.Automation.GridPattern]::Pattern)
+                    if ($grid.Current.IsEnabled -and $pattern.Current.RowCount -gt 0) {break}
+                    Start-Sleep -Milliseconds 100
+                } while ([datetime]::UtcNow -lt $deadline)
+                $cell=$pattern.GetItem(0,0)
+                $rect=$cell.Current.BoundingRectangle
+                [ClinicUiClick]::Cell([IntPtr]$grid.Current.NativeWindowHandle,[int]($rect.X+6),[int]($rect.Y+6))
+            }
+            Invoke-AppButton specialties
+            Select-FirstRow
+            Invoke-AppButton select
+            $null=AppControl details
+            # Each modal page owns its own grid. Select the grid of the active page.
+            $active=(AppControl details)
+            $hostWindow=[Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($active)
+            while ($hostWindow.Current.ControlType -ne [Windows.Automation.ControlType]::Window) {
+                $hostWindow=[Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($hostWindow)
+            }
+            $grid=Control $hostWindow results
+            Start-Sleep -Milliseconds 500
+            $rect=$grid.GetCurrentPattern([Windows.Automation.GridPattern]::Pattern).GetItem(0,0).Current.BoundingRectangle
+            [ClinicUiClick]::Cell([IntPtr]$grid.Current.NativeWindowHandle,[int]($rect.X+6),[int]($rect.Y+6))
+            Invoke-AppButton details
+            $null=AppControl slots
+            Start-Sleep -Milliseconds 300
+            Invoke-AppButton slots
+            $null=AppControl refresh
+            Start-Sleep -Milliseconds 350
+            Write-Output 'UC05 -> UC06 -> UC07 -> UC08 OK'
+            continue
+        }
         $button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
         $null=Find-Element $element::RootElement $tree::Descendants (New-Object Windows.Automation.AndCondition(
             $byProcess,(New-Object Windows.Automation.PropertyCondition($element::AutomationIdProperty,'username'))))

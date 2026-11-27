@@ -15,6 +15,18 @@ internal sealed partial class MainForm : Form
         var logout = new Button { Name="logout",Text="Đăng xuất",AutoSize=true };
         logout.Click += (_,_) => DialogResult=DialogResult.Retry;
         bar.Controls.Add(logout);
+        if (ticket.Role is "BN" or "NV")
+        {
+            AddPage("specialties","Chuyên khoa",()=>new ManHinhChuyenKhoa(context));
+            AddPage("doctors","Tra cứu bác sĩ",()=>new ManHinhTraCuuBacSi(context));
+        }
         Controls.Add(bar);
+
+        void AddPage(string id,string caption,Func<Form> create)
+        {
+            var button=new Button { Name=id,Text=caption,AutoSize=true };
+            button.Click+=(_,_)=> { using var page=create(); page.ShowDialog(this); };
+            bar.Controls.Add(button);
+        }
     }
 }

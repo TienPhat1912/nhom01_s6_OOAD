@@ -21,10 +21,16 @@
 
 ## Thông điệp và nhánh
 
+T03 · Build 0 lỗi/cảnh báo, SQL/xUnit 8/8. `LookupTests.StaleCatalogSelectionAndMissingIntroduction` đạt trên SQL thật. Windows `Test-LoginWindows.ps1 -Lookup` đi từ chọn chuyên khoa tới form khung giờ.
+
 T01 · `scripts/Start-Demo.ps1 -IntegrationTest` trên SQL Server 2022, sau hai lần migrate và seed. Build 0 lỗi/cảnh báo, 5/5 test đạt. `DataTests` kiểm tra salt/hash, FK bệnh nhân, UQ hồ sơ, filtered index hai trạng thái chiếm, tham chiếu sau hủy, quyền runtime và rollback. Quan hệ ca–quy tắc nguồn có FK ghép cùng bác sĩ. Bội số tối thiểu của nhóm nhiều bản ghi được kiểm tra tiếp theo đường ghi ở task nghiệp vụ.
 
 | UC và phần ảnh | Guard và kết quả | Đường gọi | Kiểm thử |
 | --- | --- | --- | --- |
+| UC05 · 1.1–3.1.2 | Tải, lọc, danh sách trống, kiểm tra lại khi chọn | `ManHinhChuyenKhoa` → `moTraCuu`/`traCuu`/`chonChuyenKhoa` → `layChuyenKhoaHoatDong`, `timChuyenKhoaHoatDong`, `kiemTraTrangThaiHienTai`, `ghiNhanLuaChonChuyenKhoa` | `LookupTests`, Windows UC05→08 đạt |
+| UC06 · 1.1–3.1.3 | Hai danh mục hoạt động, tìm theo khoa, từ chối bác sĩ/khoa hết hiệu lực | `ManHinhTraCuuBacSi` → `moTraCuu`, `timBacSi`, `chonBacSi` → `layChuyenKhoaHoatDong`, `layBacSiHoatDong`, `timBacSiTheoChuyenKhoa`, `layTrangThaiHienTai`, `kiemTraHoatDong`, `ghiNhanLuaChonBacSi` | `LookupTests`, UI chọn dòng trên Windows |
+| UC07 · 1.1–1.1.4 | Chỉ công bố họ tên/khoa khi thiếu giới thiệu | `ManHinhThongTinBacSi` → `xemThongTinBacSi` → `layThongTinCongKhai`, `layThongTinChuyenKhoa`, `chiLayThongTinDaCongBo` hoặc `tongHopThongTinCongKhai` | Nhánh đủ giới thiệu đạt qua SQL và Windows |
+| UC08 · 1.1–1.1.3 | Ca/khung mở, chưa bắt đầu, loại lịch chiếm chỗ, danh sách rỗng | `ManHinhKhungGio` → `xemKhungGio` → `layCaVaTrangThaiTheoNgay`, `layLichHenConHieuLuc`, `locKhungTrongDangMoChuaBatDau` | `LookupTests` trả 12 khung ca, ngày quá khứ trống, bác sĩ bị từ chối |
 | UC02 · §4.2.1 · 2.1, 2.1.1 | Sai thông tin trả lỗi chung, đúng mật khẩu mới xét khóa | `ManHinhDangNhap.submit.Click` → `DieuKhienDangNhap.dangNhap` → `TaiKhoan.xacThucVaKiemTraTrangThai` → `AccountByLogin` | `LoginTests` chạy SQL thật, đạt |
 | UC02 · 2.1.2 | Tài khoản hoạt động có phiên theo vai trò, thoát trả về đăng nhập | `PhienDangNhap.thietLapPhien`, `SessionRegistry.Require/SignOut`, `MainForm` | `Test-LoginWindows.ps1` đăng nhập và đăng xuất đủ bốn vai trò. `LoginTests` thử hết hạn, khóa và truy cập sai quyền |
 

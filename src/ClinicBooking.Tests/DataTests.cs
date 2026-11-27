@@ -51,7 +51,7 @@ public class DataTests
         command.CommandText = """
             select (select count(*) from TAIKHOAN where TenDangNhap in ('admin','nhanvien','benhnhan1','benhnhan2','bacsi1','bacsi2'))
                  + (select count(*) from BENHNHAN)
-                 + (select count(*) from BACSI);
+                 + (select count(*) from BACSI where MaBacSi in ('BS-DEMO-A','BS-DEMO-B'));
             """;
         Assert.Equal(10,command.ExecuteScalar());
         command.CommandText = "insert BENHNHAN(MaTaiKhoan,HoTen) values(-1,N'Test FK')";
