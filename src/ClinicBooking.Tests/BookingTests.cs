@@ -22,7 +22,7 @@ public class BookingTests
         var schedule=new DieuKhienLichLamViec(TestContext.Login("admin"));
         int CreateSlot(string doctor)
         {
-            var r=new ScheduleRequest(doctor,ScheduleMode.Supplement,day,day,"SANG",0,0,0,null,"",Guid.NewGuid());
+            var r=new DuLieuLapLich(doctor,ScheduleMode.Supplement,day,day,"SANG",0,0,0,null,"",Guid.NewGuid());
             schedule.xacNhanTaoLich(schedule.deXuatTaoLich(r));
             return schedule.xemCaVaKhungGioTheoNgay(doctor,day).Slots.Rows[0].Field<int>("MaKhungGio");
         }
@@ -30,6 +30,8 @@ public class BookingTests
         var b=CreateSlot("BS-DEMO-B");
         var c1=first.xemTomTatDatLich(p1,a,Guid.NewGuid());
         var c2=second.xemTomTatDatLich(p2,a,Guid.NewGuid());
+        var overlap1=first.xemTomTatDatLich(p1,b,Guid.NewGuid());
+        var overlap2=second.xemTomTatDatLich(p2,b,Guid.NewGuid());
         int TryBook(DieuKhienDatLich control,BookingChoice choice)
         {
             try {return control.xacNhanDatLich(choice);} catch(InvalidOperationException) {return 0;}
@@ -39,8 +41,10 @@ public class BookingTests
         var (won,choice)=ids[0]>0?(first,c1):(second,c2);
         int saved=won.xacNhanDatLich(choice);
         Assert.Equal(ids.Max(),saved);
-        Assert.Throws<InvalidOperationException>(()=>won.xacNhanDatLich(won.xemTomTatDatLich(choice.Request.Patient,b,choice.Request.Key)));
-        Assert.Throws<InvalidOperationException>(()=>staff.xacNhanDatLich(staff.xemTomTatDatLich(choice.Request.Patient,b,Guid.NewGuid())));
+        var overlap=ids[0]>0 ? overlap1 : overlap2;
+        Assert.Throws<InvalidOperationException>(()=>won.xacNhanDatLich(overlap with {Request=overlap.Request with {Key=choice.Request.Key}}));
+        Assert.Throws<InvalidOperationException>(()=>won.xacNhanDatLich(overlap));
+        Assert.Throws<InvalidOperationException>(()=>staff.xemTomTatDatLich(choice.Request.Patient,b,Guid.NewGuid()));
         var other=ids[0]>0?p2:p1;
         Assert.True(staff.xacNhanDatLich(staff.xemTomTatDatLich(other,b,Guid.NewGuid()))>0);
         using var db=TestDatabase.Open();

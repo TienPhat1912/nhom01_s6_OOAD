@@ -49,8 +49,8 @@ public sealed class DieuKhienDangNhap(IClinicStore store,SessionRegistry session
 {
     public SessionTicket dangNhap(string username,string password) => store.Read(data =>
     {
-        var account = TaiKhoan.xacThucVaKiemTraTrangThai(data,username,password);
-        return PhienDangNhap.thietLapPhien(sessions,account);
+        var account = new TaiKhoan(data).xacThucVaKiemTraTrangThai(username, password);
+        return new PhienDangNhap(sessions).thietLapPhien(account.TaiKhoan ?? throw new InvalidOperationException(account.LyDo)).Ticket;
     });
 }
 

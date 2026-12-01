@@ -19,7 +19,7 @@ public class ReceptionTests
         var book=new DieuKhienDatLich(TestContext.Login("benhnhan1"));
         var schedule=new DieuKhienLichLamViec(TestContext.Login("admin"));
         var day=DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7)).AddDays(61);
-        var r=new ScheduleRequest("BS-DEMO-A",ScheduleMode.Supplement,day,day,"SANG",0,0,0,null,"",Guid.NewGuid());
+        var r=new DuLieuLapLich("BS-DEMO-A",ScheduleMode.Supplement,day,day,"SANG",0,0,0,null,"",Guid.NewGuid());
         schedule.xacNhanTaoLich(schedule.deXuatTaoLich(r));
         var slots=schedule.xemCaVaKhungGioTheoNgay(r.Doctor,day).Slots;
         int patient=book.layHoSoBenhNhanDangNhap().Field<int>("MaBenhNhan");

@@ -28,11 +28,11 @@ internal sealed class ManHinhHoSoCaNhan : PersonalEntry
         var controller=new DieuKhienHoSo(context); int account=0;
         async Task LoadData()
         {
-            var row=await Task.Run(controller.xemHoSoCaNhan); account=row.Field<int>("MaTaiKhoan");
-            FullName.Text=row.Field<string>("TenHienThi"); Email.Text=row.Field<string>("Email"); Phone.Text=row.Field<string>("SoDienThoai");
-            Birth.Enabled=row.Field<string>("MaVaiTro")=="BN";
-            if (row.Field<DateTime?>("NgaySinh") is DateTime date) Birth.Value=date;
-            Birth.Checked=!row.IsNull("NgaySinh");
+            var row=await Task.Run(controller.xemHoSoCaNhan); account=row.MaTaiKhoan;
+            FullName.Text=row.TenHienThi; Email.Text=row.Email; Phone.Text=row.SoDienThoai;
+            Birth.Enabled=row.MaVaiTro=="BN";
+            if (row.NgaySinh is DateTime date) Birth.Value=date;
+            Birth.Checked=row.NgaySinh.HasValue;
         }
         Shown+=async (_,_)=>await Execute(LoadData);
         Command("Bỏ thay đổi","reset",LoadData);

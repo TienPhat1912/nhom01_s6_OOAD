@@ -10,7 +10,7 @@ internal sealed class ManHinhTiepNhan : EntryForm
         var controller=new DieuKhienTiepNhan(context);
         var summary=Add("Thông tin lịch","summary",new Label {AutoSize=true});
         var matched=Add("Đã đối chiếu đúng bệnh nhân và lịch","matched",new CheckBox());
-        AppointmentDetails? current=null;
+        ChiTietLichHen? current=null;
         async Task RefreshVisit()
         {
             current=await Task.Run(()=>absent?controller.xemLichQuaGio(id):controller.xemLichTiepNhan(id));

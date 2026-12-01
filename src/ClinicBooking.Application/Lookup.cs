@@ -5,11 +5,11 @@ namespace ClinicBooking.Application;
 
 public sealed partial class DieuKhienChuyenKhoa(ClinicContext context)
 {
-    public DataTable moTraCuu() => context.Read((data,_)=>ChuyenKhoa.layChuyenKhoaHoatDong(data),"BN","NV");
-    public DataTable traCuu(string term) => context.Read((data,_)=>ChuyenKhoa.timChuyenKhoaHoatDong(data,term),"BN","NV");
+    public DataTable moTraCuu() => context.Read((data,_)=>new ChuyenKhoa(data).layChuyenKhoaHoatDong().Table,"BN","NV");
+    public DataTable traCuu(string term) => context.Read((data,_)=>new ChuyenKhoa(data).timChuyenKhoaHoatDong(term).Table,"BN","NV");
     public string chonChuyenKhoa(string id) => context.Read((data,_) =>
     {
-        if (!ChuyenKhoa.kiemTraTrangThaiHienTai(data,id))
+        if (!new ChuyenKhoa(data).kiemTraTrangThaiHienTai(new ChuyenKhoa {maChuyenKhoa=id}))
             throw new InvalidOperationException("Chuyên khoa vừa ngừng hoạt động. Hãy tải lại danh sách.");
         return ghiNhanLuaChonChuyenKhoa(id);
     },"BN","NV");
@@ -20,27 +20,29 @@ public sealed partial class DieuKhienChuyenKhoa(ClinicContext context)
 public sealed class DieuKhienTraCuuBacSi(ClinicContext context)
 {
     public (DataTable Specialties, DataTable Doctors) moTraCuu() => context.Read((data,_)=>
-        (ChuyenKhoa.layChuyenKhoaHoatDong(data),BacSi.layBacSiHoatDong(data)),"BN","NV");
+        (new ChuyenKhoa(data).layChuyenKhoaHoatDong().Table,new BacSi(data).layBacSiHoatDong().Table),"BN","NV");
     public DataTable timBacSi(string specialty,string term) =>
-        context.Read((data,_)=>BacSi.timBacSiTheoChuyenKhoa(data,specialty,term),"BN","NV");
+        context.Read((data,_)=>new BacSi(data).timBacSiTheoChuyenKhoa(new ChuyenKhoa {maChuyenKhoa=specialty}, term).Table,"BN","NV");
     public string chonBacSi(string id) => context.Read((data,_)=>
     {
-        var row=BacSi.layTrangThaiHienTai(data,id);
-        if (row==null || !row.Field<bool>("DangHoatDong") || !ChuyenKhoa.kiemTraHoatDong(data,row.Field<string>("MaChuyenKhoa")!))
+        var profile = new BacSi {maBacSi=id};
+        var doctors = new BacSi(data);
+        var row = doctors.layThongTinCongKhai(profile);
+        if (row==null || !doctors.layTrangThaiHienTai(profile) || !new ChuyenKhoa(data).kiemTraHoatDong(new ChuyenKhoa {maChuyenKhoa=row.MaChuyenKhoa}))
             throw new InvalidOperationException("Bác sĩ hoặc chuyên khoa vừa ngừng hoạt động. Hãy chọn lại.");
         return ghiNhanLuaChonBacSi(row);
     },"BN","NV");
-    private static string ghiNhanLuaChonBacSi(DataRow row) => row.Field<string>("MaBacSi")!;
+    private static string ghiNhanLuaChonBacSi(ThongTinCongKhaiBacSi row) => row.MaBacSi;
 
     public string xemThongTinBacSi(string id) => context.Read((data,_)=>
     {
-        var doctor=BacSi.layThongTinCongKhai(data,id);
-        if (doctor==null || !doctor.Field<bool>("DangHoatDong")) throw new InvalidOperationException("Bác sĩ không còn khả dụng.");
-        var specialty=ChuyenKhoa.layThongTinChuyenKhoa(data,doctor.Field<string>("MaChuyenKhoa")!);
-        if (specialty==null || !specialty.Field<bool>("DangHoatDong")) throw new InvalidOperationException("Chuyên khoa không còn khả dụng.");
-        var name=doctor.Field<string>("HoTen")!;
-        var department=specialty.Field<string>("TenChuyenKhoa")!;
-        var introduction=doctor.Field<string>("GioiThieu");
+        var doctor=new BacSi(data).layThongTinCongKhai(new BacSi {maBacSi=id});
+        if (doctor==null || !doctor.DangHoatDong) throw new InvalidOperationException("Bác sĩ không còn khả dụng.");
+        var specialty=new ChuyenKhoa(data).layThongTinChuyenKhoa(new ChuyenKhoa {maChuyenKhoa=doctor.MaChuyenKhoa});
+        if (specialty==null || !specialty.dangHoatDong) throw new InvalidOperationException("Chuyên khoa không còn khả dụng.");
+        var name=doctor.HoTen;
+        var department=specialty.tenChuyenKhoa;
+        var introduction=doctor.GioiThieu;
         return string.IsNullOrWhiteSpace(introduction) ? chiLayThongTinDaCongBo(name,department) : tongHopThongTinCongKhai(name,department,introduction);
     },"BN","NV");
     private static string chiLayThongTinDaCongBo(string name,string department) => $"{name} · {department}";
@@ -51,9 +53,9 @@ public sealed class DieuKhienKhungGio(ClinicContext context)
 {
     public DataTable xemKhungGio(string doctor,DateOnly day) => context.Read((data,_)=>
     {
-        var slots=LichLamViec.layCaVaTrangThaiTheoNgay(data,doctor,day);
-        var occupied=LichHen.layLichHenConHieuLuc(data,doctor,day);
-        return locKhungTrongDangMoChuaBatDau(slots,occupied,data.UtcNow);
+        var slots=new LichLamViec(data).layCaVaTrangThaiTheoNgay(new BacSi {maBacSi=doctor}, day).Table;
+        var occupied=new LichHen(storage:data).layLichHenConHieuLuc(new BacSi {maBacSi=doctor}, day);
+        return locKhungTrongDangMoChuaBatDau(slots,occupied.Select(a=>a.maKhungGio).ToHashSet(),data.UtcNow);
     },"BN","NV");
 
     private static DataTable locKhungTrongDangMoChuaBatDau(DataTable slots,HashSet<int> occupied,DateTime now)
@@ -65,10 +67,8 @@ public sealed class DieuKhienKhungGio(ClinicContext context)
         result.Columns.Add("KetThuc",typeof(DateTime));
         foreach (DataRow row in slots.Rows)
         {
-            var slot=new KhungGio { maKhungGio=row.Field<int>("MaKhungGio"),batDau=row.Field<DateTime>("BatDau"),ketThuc=row.Field<DateTime>("KetThuc") };
-            if (slot.chuaBatDau(now) && row.Field<bool>("DangMo") && row.Field<bool>("CaMo") &&
-                row.Field<bool>("BacSiMo") && row.Field<bool>("KhoaMo") && !occupied.Contains(slot.maKhungGio) &&
-                slot.batDau>=row.Field<DateTime>("CaBatDau") && slot.ketThuc<=row.Field<DateTime>("CaKetThuc"))
+            var slot=BookingAvailability.AvailableSlot(row,now);
+            if (slot!=null && row.Field<bool>("BacSiMo") && row.Field<bool>("KhoaMo") && !occupied.Contains(slot.maKhungGio))
                 result.Rows.Add(slot.maKhungGio,row["MaCa"],slot.batDau.AddHours(7),slot.ketThuc.AddHours(7));
         }
         return result;

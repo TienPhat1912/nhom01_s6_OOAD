@@ -28,7 +28,7 @@ public class GuardMatrixTests
         Assert.Equal(before,Snapshot());
         var schedule=new DieuKhienLichLamViec(Login("admin"));
         var day=DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7)).AddDays(91);
-        var request=new ScheduleRequest("BS-DEMO-A",ScheduleMode.Recurring,day,day,"SANG",127,0,0,null,"",Guid.NewGuid());
+        var request=new DuLieuLapLich("BS-DEMO-A",ScheduleMode.Recurring,day,day,"SANG",127,0,0,null,"",Guid.NewGuid());
         var preview=schedule.deXuatTaoLich(request);store.FailAfter="AddSlot";
         Assert.Throws<InvalidOperationException>(()=>schedule.xacNhanTaoLich(preview));Assert.Equal(before,Snapshot());
         store.FailAfter=null;int rule=schedule.xacNhanTaoLich(preview);
@@ -39,6 +39,8 @@ public class GuardMatrixTests
         var choice=book.xemTomTatDatLich(patient,slots.Rows[0].Field<int>("MaKhungGio"),Guid.NewGuid());
         before=Snapshot();store.FailAfter="LogWrite";
         Assert.Throws<InvalidOperationException>(()=>book.xacNhanDatLich(choice));Assert.Equal(before,Snapshot());
+        store.FailAfter="AddReminder";
+        Assert.Throws<InvalidOperationException>(()=>book.xacNhanDatLich(choice));Assert.Equal(before,Snapshot());
         store.FailAfter=null;Assert.Equal(book.xacNhanDatLich(choice),book.xacNhanDatLich(choice));
     }
 
@@ -47,8 +49,8 @@ public class GuardMatrixTests
     {
         var admin=new DieuKhienLichLamViec(TestContext.Login("admin"));
         var day=DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7)).AddDays(96);
-        var r=new ScheduleRequest("BS-DEMO-B",ScheduleMode.Recurring,day,day.AddDays(7),"SANG",127,0,0,null,"",Guid.NewGuid());
-        void Invalid(ScheduleRequest rejected)=>Assert.Throws<InvalidOperationException>(()=>admin.deXuatTaoLich(rejected));
+        var r=new DuLieuLapLich("BS-DEMO-B",ScheduleMode.Recurring,day,day.AddDays(7),"SANG",127,0,0,null,"",Guid.NewGuid());
+        void Invalid(DuLieuLapLich rejected)=>Assert.Throws<InvalidOperationException>(()=>admin.deXuatTaoLich(rejected));
         Invalid(r with {End=day.AddDays(-1)});Invalid(r with {Weekdays=0});
         Invalid(r with {Start=day.AddDays(-150)});Invalid(r with {Doctor="absent"});
         var planned=admin.deXuatTaoLich(r);
@@ -94,11 +96,11 @@ public class GuardMatrixTests
         var a=accounts.xemTaiKhoan(id);
         Assert.Throws<InvalidOperationException>(()=>accounts.deXuatCapNhatTaiKhoan(new(a,a with {Login="admin"})));
         Assert.Throws<InvalidOperationException>(()=>accounts.deXuatCapNhatTaiKhoan(new(a,a with {Role="NV"})));
-        var change=new AccountChange(a,a with {Name="Cập nhật"});
+        var change=new DuLieuSuaTaiKhoan(a,a with {Name="Cập nhật"});
         accounts.xacNhanCapNhatTaiKhoan(change);
         Assert.Throws<InvalidOperationException>(()=>accounts.xacNhanCapNhatTaiKhoan(change));
         var profile=new DieuKhienHoSo(TestContext.Login("benhnhan1"));
-        int account=(int)profile.xemHoSoCaNhan()["MaTaiKhoan"];
+        int account=(int)profile.xemHoSoCaNhan().MaTaiKhoan;
         Assert.Throws<InvalidOperationException>(()=>profile.capNhatHoSo(account,new("","bad",null,null)));
         Assert.Throws<InvalidOperationException>(()=>new DieuKhienMatKhau(ctx).doiMatKhau(password,"short"));
     }

@@ -46,7 +46,7 @@ internal static class Performance
             """;
         Console.WriteLine($"Database {db.Database}: {await seed.ExecuteScalarAsync()} appointments before load");
         var day=DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7)).AddDays(100);
-        var r=new ScheduleRequest("BS-LOAD",ScheduleMode.Recurring,day,day.AddDays(55),"SANG",127,0,0,null,"",Guid.NewGuid(),true);
+        var r=new DuLieuLapLich("BS-LOAD",ScheduleMode.Recurring,day,day.AddDays(55),"SANG",127,0,0,null,"",Guid.NewGuid(),true);
         var calendar=new DieuKhienLichLamViec(SignIn("admin"));
         var timer=Stopwatch.StartNew();calendar.xacNhanTaoLich(calendar.deXuatTaoLich(r));timer.Stop();
         var slots=calendar.xemLichLamViec(r.Doctor,day,r.End).Slots;

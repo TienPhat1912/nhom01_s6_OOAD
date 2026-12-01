@@ -16,18 +16,33 @@ internal sealed class ManHinhLichLamViec : ClinicPage
         Controls.Add(rules);
         rules.BringToFront();
         Grid.BringToFront();
+        ComboBox? mode=null;
 
         async Task RefreshSchedule()
         {
             var id=doctor.Text.Trim();
             var from=DateOnly.FromDateTime(start.Value);
             var until=DateOnly.FromDateTime(end.Value);
-            var schedule=await Task.Run(()=>controller.xemLichLamViec(id,from,until));
-            rules.DataSource=schedule.Rules;
-            Display(schedule);
+            var selectedMode=mode?.SelectedValue as ScheduleMode?;
+            if (selectedMode is ScheduleMode.ReplaceRule or ScheduleMode.Move or ScheduleMode.Extend or ScheduleMode.Reopen)
+            {
+                var (schedule,history)=await Task.Run(()=>controller.xemLichCanDieuChinh(id,from,until));
+                var bySlot=history.AsEnumerable().ToLookup(row=>row.Field<int>("MaKhungGio"));
+                schedule.Slots.Columns.Add("Lịch liên quan");
+                foreach (DataRow row in schedule.Slots.Rows)
+                    row["Lịch liên quan"]=string.Join(", ",bySlot[row.Field<int>("MaKhungGio")].Select(r=>$"#{r["MaLichHen"]} · {r["TrangThai"]}"));
+                Display(schedule);
+            }
+            else
+            {
+                var schedule=await Task.Run(()=>selectedMode==ScheduleMode.Close ? controller.xemCaVaKhungGioTheoNgay(id,from) :
+                    controller.xemLichLamViec(id,from,until));
+                Display(schedule);
+            }
         }
-        void Display(ScheduleView schedule)
+        void Display(QuyTacVaCa schedule)
         {
+            rules.DataSource=schedule.Rules;
             var rows=schedule.Slots.Copy();
             foreach (DataRow row in rows.Rows)
             foreach (var col in new[]{"BatDau","KetThuc","CaBatDau","CaKetThuc"}) row[col]=row.Field<DateTime>(col).AddHours(7);
@@ -43,8 +58,9 @@ internal sealed class ManHinhLichLamViec : ClinicPage
             [ScheduleMode.ReplaceRule]="Sửa định kỳ",[ScheduleMode.Extend]="Gia hạn",
             [ScheduleMode.Move]="Chuyển ca một ngày",[ScheduleMode.Reopen]="Mở lại",[ScheduleMode.Close]="Đóng"
         };
-        var mode=Field("Thao tác",new ComboBox {Name="mode",DropDownStyle=ComboBoxStyle.DropDownList,
+        mode=Field("Thao tác",new ComboBox {Name="mode",DropDownStyle=ComboBoxStyle.DropDownList,
             DataSource=modes.ToList(),DisplayMember="Value",ValueMember="Key"});
+        mode.SelectionChangeCommitted+=async (_,_)=>await Run(RefreshSchedule);
         var shift=Field("Ca mới",new ComboBox { Name="shift",DropDownStyle=ComboBoxStyle.DropDownList });
         shift.Items.AddRange(["SANG","CHIEU","Cả hai"]); shift.SelectedIndex=0;
         var days=Field("Thứ áp dụng",new CheckedListBox {Name="weekdays",Height=57,Width=88,CheckOnClick=true});
@@ -61,18 +77,14 @@ internal sealed class ManHinhLichLamViec : ClinicPage
             var mask=days.CheckedIndices.Cast<int>().Aggregate(0,(m,i)=>m | (1<<i));
             var selected=type is ScheduleMode.Move or ScheduleMode.Reopen or ScheduleMode.Close ? Selected() : null;
             var from=selected==null ? DateOnly.FromDateTime(start.Value) : DateOnly.FromDateTime(selected.Field<DateTime>("NgayLamViec"));
-            var r=new ScheduleRequest(doctor.Text.Trim(),type,from,DateOnly.FromDateTime(end.Value),shift.SelectedIndex==1?"CHIEU":"SANG",
+            var r=new DuLieuLapLich(doctor.Text.Trim(),type,from,DateOnly.FromDateTime(end.Value),shift.SelectedIndex==1?"CHIEU":"SANG",
                 mask,(int)rule.Value,selected?.Field<int>("MaCaNgay")??0,whole.Checked?null:selected?.Field<int>("MaKhungGio"),
                 reason.Text.Trim(),Guid.NewGuid(),shift.SelectedIndex==2);
             var proposal=await Task.Run(()=>
             {
                 if (type is ScheduleMode.Recurring or ScheduleMode.Supplement) return controller.deXuatTaoLich(r);
                 if (type==ScheduleMode.Close)
-                {
-                    controller.xemCaVaKhungGioTheoNgay(r.Doctor,from);
                     return controller.deNghiDong(r);
-                }
-                controller.xemLichCanDieuChinh(r.Doctor,from,r.End<from?from:r.End);
                 return controller.deXuatDieuChinh(r);
             });
             using var confirm=new ScheduleConfirmation(proposal.Description);

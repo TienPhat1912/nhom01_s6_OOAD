@@ -20,9 +20,10 @@ insert LICHHEN(MaBenhNhan,MaKhungGio,TrangThai) output inserted.MaLichHen values
 insert SUKIENLICHHEN(MaLichHen,MaTaiKhoan,LoaiSuKien,ThoiDiem,TrangThaiTruoc,TrangThaiSau,MaKhungGioTruoc,MaKhungGioSau,LyDo)
 output inserted.MaSuKien values(@id,@account,@type,@now,@before,@after,@old,@new,@reason);
 -- query AddReminder
+if not exists (select 1 from LICHNHAC where MaSuKien=@event)
 insert LICHNHAC values(@event,@at,'CHO');
 -- query EventNotification
-select s.MaSuKien,s.MaLichHen,s.LoaiSuKien,s.ThoiDiem,s.TrangThaiSau,isnull(k.BatDau,old.BatDau) as BatDau
+select s.MaSuKien,s.MaLichHen,s.LoaiSuKien,s.ThoiDiem,s.MaKhungGioTruoc,s.MaKhungGioSau,isnull(k.BatDau,old.BatDau) as BatDau
 from SUKIENLICHHEN s left join KHUNGGIO k on k.MaKhungGio=s.MaKhungGioSau left join KHUNGGIO old on old.MaKhungGio=s.MaKhungGioTruoc
 where s.MaSuKien=@event;
 -- query AddNotice

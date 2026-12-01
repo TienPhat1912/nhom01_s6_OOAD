@@ -8,12 +8,14 @@ select c.MaCaNgay,c.MaQuyTacNguon,c.NgayLamViec,c.MaCa,c.BatDau as CaBatDau,c.Ke
 from CATHEONGAY c join KHUNGGIO k on k.MaCaNgay=c.MaCaNgay
 where c.MaBacSi=@doctor and c.NgayLamViec between @start and @end order by c.BatDau,k.BatDau;
 -- query ScheduleHistory
-select k.MaKhungGio,l.MaLichHen,l.TrangThai from CATHEONGAY c join KHUNGGIO k on k.MaCaNgay=c.MaCaNgay
+select k.MaKhungGio,l.MaLichHen,l.TrangThai,l.MaBenhNhan,l.MaKhungGio as KhungHienTai,l.TrangThai as TrangThaiHienTai,
+       k.BatDau as BatDauHienTai,k.KetThuc as KetThucHienTai from CATHEONGAY c join KHUNGGIO k on k.MaCaNgay=c.MaCaNgay
 join LICHHEN l on l.MaKhungGio=k.MaKhungGio
 where c.MaBacSi=@doctor and c.NgayLamViec between @start and @end
 union
-select k.MaKhungGio,s.MaLichHen,N'Lịch sử' from CATHEONGAY c join KHUNGGIO k on k.MaCaNgay=c.MaCaNgay
+select k.MaKhungGio,s.MaLichHen,N'Lịch sử',l.MaBenhNhan,l.MaKhungGio,l.TrangThai,activeSlot.BatDau,activeSlot.KetThuc from CATHEONGAY c join KHUNGGIO k on k.MaCaNgay=c.MaCaNgay
 join SUKIENLICHHEN s on k.MaKhungGio in (s.MaKhungGioTruoc,s.MaKhungGioSau)
+join LICHHEN l on l.MaLichHen=s.MaLichHen join KHUNGGIO activeSlot on activeSlot.MaKhungGio=l.MaKhungGio
 where c.MaBacSi=@doctor and c.NgayLamViec between @start and @end order by MaKhungGio,MaLichHen;
 -- query Replay
 select MaDoiTuong,ChiTiet,MaYeuCau from NHATKYTHAOTAC where MaTaiKhoan=@account and ThaoTac=@op and MaYeuCau=@request;

@@ -68,6 +68,7 @@ internal class ManHinhLichHen : ClinicPage
                 if (picked.Slot is not int slot) return;
                 choice=await Task.Run(()=>controller.deXuatDoiLich(id,slot,note,key));
             }
+            a=choice.Original;
             var original=$"Lịch #{id} · {a.PatientName} · {a.Doctor} · {a.Slot.batDau.AddHours(7):dd/MM/yyyy HH:mm}";
             using var dialog=new ScheduleConfirmation(original+Environment.NewLine+(cancel?"Hủy lịch hẹn":$"Giờ mới {choice.NewStart?.AddHours(7):dd/MM/yyyy HH:mm}")+Environment.NewLine+note);
             dialog.Text=cancel?"Xác nhận hủy lịch":"Xác nhận đổi lịch";
@@ -88,7 +89,7 @@ internal class ManHinhLichHen : ClinicPage
             if (Grid.SelectedRows.Count==1 && Grid.SelectedRows[0].DataBoundItem is DataRowView row)
             {
                 var slot=new KhungGio {batDau=row.Row.Field<DateTime>("BatDau").AddHours(-7)};
-                var visit=new LichHen(slot) {trangThai=row.Row.Field<string>("TrangThai")!};
+                var visit=new LichHen(slot) {trangThai=AppointmentStatus.Parse(row.Row.Field<string>("TrangThai")!)};
                 allowed=visit.coTheDoiHuy(DateTime.UtcNow,role=="NV");
             }
             move.Enabled=cancel.Enabled=allowed;

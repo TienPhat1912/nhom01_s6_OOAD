@@ -1,6 +1,6 @@
 # Đối chiếu 28 sơ đồ tuần tự
 
-Tra phương thức của sơ đồ lớp Chương 5 theo thứ tự trong báo cáo tại [bảng 14 lớp và vị trí khai báo](design-to-code.md).
+Tra phương thức của sơ đồ lớp Chương 5 theo thứ tự trong báo cáo tại [bảng chữ ký của 17 lớp](design-symbols.md#chữ-ký-mục-53-của-chương-5).
 
 Số ở cột đầu là message của §4.2. Số ảnh là số tài nguyên PNG nhúng trong báo cáo. Các nhánh bên dưới dùng mã của chương 3. Nhánh bị từ chối khi ghi kết thúc giao dịch trước commit. Các thao tác đọc, đề xuất và bỏ xác nhận giữ dữ liệu đã lưu. Xem vị trí khai báo và các lời gọi C# trong [bảng phương thức](design-symbols.md).
 
@@ -268,7 +268,7 @@ Bệnh nhân hoặc nhân viên. Màn hình `ManHinhDatLich`. Ảnh 26, 27. Ki�
 | 4a | Tác nhân không xác nhận | kết thúc, không giữ chỗ. |
 | 6b | Điều kiện vừa thay đổi sau kiểm tra, như bệnh nhân phát sinh lịch chồng lấn hoặc ca không còn khả dụng | không tạo lịch/chiếm chỗ; nêu lý do và yêu cầu chọn lại ở bước 2. |
 
-Sau xác nhận, `DieuKhienDieuKienDat.kiemTraDieuKienDat` kiểm tra lại UC14 trong giao dịch của thao tác đặt hoặc đổi.
+Khi lập tóm tắt, `DieuKhienDatLich` gọi `DieuKhienDieuKienDat.kiemTraDieuKienDat`. Khi xác nhận, `LichHen.datLichVaChiemChoNeuConHopLe` dùng lại bốn phép kiểm tra qua `BookingAvailability.Check` trong giao dịch đặt lịch.
 
 ## UC14 · Kiểm tra điều kiện đặt
 
@@ -308,6 +308,8 @@ Bệnh nhân, bác sĩ hoặc nhân viên. Màn hình `ManHinhLichHen`. Ảnh 29
 | 3a | Không có lịch phù hợp | hiển thị danh sách rỗng, cho phép đổi tiêu chí. |
 | 4a | Yêu cầu xem lịch ngoài phạm vi | từ chối và không tiết lộ chi tiết. |
 | 5a | Trạng thái vừa thay đổi | hiển thị trạng thái hiện tại; chỉ bệnh nhân hoặc nhân viên có quyền và đáp ứng BR06 mới được đổi hoặc hủy. Bác sĩ chỉ xem lịch. |
+
+UC15 bước 2.1.2 và UC16 bước 2.1.1 gọi `layChiTietVaTrangThaiHienTai(LichHen lichHen, PhamViTruyCap phamVi)`. Entity trả về `ChiTietLichHen?`. Nếu mã lịch sai hoặc nằm ngoài phạm vi của phiên, kết quả là `null` và controller từ chối hiển thị chi tiết. [Đối chiếu lớp LichHen](chuong-5.md#5310-lớp-lichhen).
 
 ## UC16 · Tra cứu lịch hẹn
 
@@ -350,7 +352,7 @@ Bệnh nhân hoặc nhân viên. Màn hình `ManHinhLichHen`. Ảnh 31, 32. Ki�
 | 4a | Khung giờ mới không hợp lệ hoặc bị chiếm | yêu cầu chọn lại ở bước 2; yêu cầu đổi chưa được áp dụng. |
 | 3a | Không xác nhận | kết thúc, không thực hiện yêu cầu đổi lịch. |
 
-Sau xác nhận, `DieuKhienDieuKienDat.kiemTraDieuKienDat` kiểm tra lại UC14 trong giao dịch của thao tác đặt hoặc đổi.
+Khi đề xuất đổi, `DieuKhienLichHen` gọi `DieuKhienDieuKienDat.kiemTraDieuKienDat` với mã lịch loại trừ. Khi xác nhận, `LichHen.doiLichChuyenChoVaGhiLichSuNeuHopLe` dùng lại bốn phép kiểm tra qua `BookingAvailability.Check` trong giao dịch đổi lịch.
 
 ## UC18 · Hủy lịch hẹn
 

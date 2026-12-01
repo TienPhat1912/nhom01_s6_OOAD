@@ -53,5 +53,5 @@ internal class PersonalEntry : EntryForm
         FullName=Input("Họ tên","name");Email=Input("Email","email");Phone=Input("Điện thoại","phone");
         Birth=Add("Ngày sinh","birth",new DateTimePicker {Format=DateTimePickerFormat.Short,ShowCheckBox=true,Checked=false});
     }
-    protected PersonalInfo Values() => new(FullName.Text.Trim(),Email.Text.Trim(),Phone.Text.Trim(),Birth.Checked?DateOnly.FromDateTime(Birth.Value):null);
+    protected ThongTinLienHe Values() => new(FullName.Text.Trim(),Email.Text.Trim(),Phone.Text.Trim(),Birth.Checked?DateOnly.FromDateTime(Birth.Value):null);
 }

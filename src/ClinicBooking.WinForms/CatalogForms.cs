@@ -6,7 +6,7 @@ namespace ClinicBooking.WinForms.QuanTri;
 internal abstract class CatalogForm : EntryForm
 {
     protected CatalogForm(string label,bool doctor,Func<string,CatalogEntry> read,Func<CatalogEntry,CatalogProposal> add,
-        Func<CatalogEntry,CatalogProposal> edit,Action<CatalogProposal> insert,Action<CatalogProposal> update) : base("Quản lý "+label)
+        Func<CatalogEntry,CatalogEntry?,CatalogProposal> edit,Action<CatalogProposal> insert,Action<CatalogProposal> update) : base("Quản lý "+label)
     {
         var id=Input("Mã "+label,"id");var name=Input(doctor?"Họ tên bác sĩ":"Tên chuyên khoa","name");
         var specialty=doctor?Input("Mã chuyên khoa","specialty"):null;
@@ -24,8 +24,7 @@ internal abstract class CatalogForm : EntryForm
         {
             var item=new CatalogEntry(id.Text.Trim(),name.Text.Trim(),text.Text.Trim(),active.Checked,specialty?.Text.Trim()??"");
             if (!create && (original==null || original.Id!=item.Id)) throw new InvalidOperationException("Tải dữ liệu theo mã trước khi sửa.");
-            if (!create && await Task.Run(()=>read(item.Id))!=original) throw new InvalidOperationException("Dữ liệu đã đổi. Vui lòng tải lại.");
-            var preview=await Task.Run(()=>create?add(item):edit(item));
+            var preview=await Task.Run(()=>create?add(item):edit(item,original));
             if (!Confirm($"{label} · {item.Id} · {item.Name}\n{item.Specialty}\n{item.Text}\n{(preview.Entry.Active?"Hoạt động":"Ngừng hoạt động")}")) return;
             await Task.Run(()=>{ if (create) insert(preview); else update(preview); });
             original=await Task.Run(()=>read(item.Id)); active.Checked=original.Active;

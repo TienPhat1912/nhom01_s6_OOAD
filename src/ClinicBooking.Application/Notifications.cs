@@ -8,17 +8,17 @@ public sealed class DieuKhienThongBao(ClinicContext context)
 {
     private static int xacDinhTaiKhoanBenhNhanDangNhap(AccessScope s) =>
         s.Role=="BN" && s.PatientId.HasValue?s.AccountId:throw new UnauthorizedAccessException("Cần hồ sơ bệnh nhân.");
-    public DataTable xemDanhSachThongBao() => context.Read((d,s)=>
-        ThongBao.layThongBaoTheoChuSoHuuVaThoiGian(d,xacDinhTaiKhoanBenhNhanDangNhap(s)),"BN");
+    public DataTable xemDanhSachThongBao(DateOnly? start=null,DateOnly? end=null) => context.Read((d,s)=>
+        new ThongBao(d).layThongBaoTheoChuSoHuuVaThoiGian(new TaiKhoan {maTaiKhoan=xacDinhTaiKhoanBenhNhanDangNhap(s)}, new(start, end)).Table,"BN");
     private static void kiemTraThongBaoThuocTaiKhoanDangNhap(int? owner,AccessScope s)
     {
         if (owner!=s.AccountId) throw new UnauthorizedAccessException("Không thể xem thông báo này.");
     }
-    public DataRow xemThongBao(int id) => context.Read((d,s)=>
+    public NoiDungThongBao xemThongBao(int id) => context.Read((d,s)=>
     {
-        var owner=ThongBao.layThongTinChuSoHuu(d,id);
-        kiemTraThongBaoThuocTaiKhoanDangNhap(owner,s);
-        return ThongBao.layNoiDungVaThoiDiemTao(d,id,s.AccountId);
+        var owner=new ThongBao(d).layThongTinChuSoHuu(new ThongBao {maThongBao=id});
+        kiemTraThongBaoThuocTaiKhoanDangNhap(owner.maTaiKhoan,s);
+        return new ThongBao(d, s.AccountId).layNoiDungVaThoiDiemTao(new ThongBao {maThongBao=id});
     },"BN");
 }
 public sealed class NotificationWorker(IClinicStore store)

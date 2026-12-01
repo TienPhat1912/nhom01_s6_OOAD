@@ -5,27 +5,27 @@ namespace ClinicBooking.Application;
 
 public sealed class DieuKhienDangKy(IClinicStore store)
 {
-    public int dangKy(string login,string password,PersonalInfo info) => store.Write(d=>
+    public int dangKy(string login,string password,ThongTinLienHe info) => store.Write(d=>
     {
         kiemTraThongTin(login,password,info,d.UtcNow);
-        if (TaiKhoan.kiemTraTonTai(d,login)) throw new InvalidOperationException("Tên đăng nhập đã tồn tại.");
-        var account=TaiKhoan.taoTaiKhoan(d,login,d.HashPassword(password),"BN",info);
-        return HoSoBenhNhan.taoHoSoBenhNhan(d,account,info);
+        if (new TaiKhoan(d).kiemTraTonTai(login)) throw new InvalidOperationException("Tên đăng nhập đã tồn tại.");
+        var account=new TaiKhoan(d).taoTaiKhoan(login, password, new VaiTro {maVaiTro="BN"}, info);
+        return new HoSoBenhNhan(d).taoHoSoBenhNhan(account, new(info.Name,info.Birth)).maBenhNhan;
     });
-    private static void kiemTraThongTin(string login,string password,PersonalInfo info,DateTime now)
+    private static void kiemTraThongTin(string login,string password,ThongTinLienHe info,DateTime now)
     {IdentityRules.LoginName(login);IdentityRules.Password(password);IdentityRules.Contact(info,now);}
 }
 public sealed class DieuKhienHoSo(ClinicContext context)
 {
-    public DataRow xemHoSoCaNhan() => context.Read((d,s)=>TaiKhoan.layHoSoCaNhan(d,s.AccountId));
-    public void capNhatHoSo(int account,PersonalInfo info) => context.Write((d,s)=>
+    public HoSoCaNhan xemHoSoCaNhan() => context.Read((d,s)=>new TaiKhoan(d).layHoSoCaNhan(s.Account()));
+    public void capNhatHoSo(int account,ThongTinLienHe info) => context.Write((d,s)=>
     {
         kiemTraChuSoHuuVaThongTin(account,s,info,d.UtcNow);
-        TaiKhoan.capNhatThongTinCaNhan(d,account,info);
+        new TaiKhoan(d).capNhatThongTinCaNhan(new TaiKhoan {maTaiKhoan=account}, new(info)).KiemTra();
         Audit.Save(d,account,"HOSO","TaiKhoan",account.ToString());
         return true;
     });
-    private static void kiemTraChuSoHuuVaThongTin(int account,AccessScope s,PersonalInfo info,DateTime now)
+    private static void kiemTraChuSoHuuVaThongTin(int account,AccessScope s,ThongTinLienHe info,DateTime now)
     {
         if (account!=s.AccountId) throw new UnauthorizedAccessException("Chỉ được sửa hồ sơ của mình.");
         IdentityRules.Contact(info,now);
@@ -35,9 +35,9 @@ public sealed class DieuKhienMatKhau(ClinicContext context)
 {
     public void doiMatKhau(string current,string password) => context.Write((d,s)=>
     {
-        if (!TaiKhoan.kiemTraMatKhauHienTai(d,s.AccountId,current)) throw new InvalidOperationException("Mật khẩu hiện tại không đúng.");
+        if (!new TaiKhoan(d).kiemTraMatKhauHienTai(s.Account(), current)) throw new InvalidOperationException("Mật khẩu hiện tại không đúng.");
         kiemTraChinhSachMatKhauMoi(current,password);
-        TaiKhoan.doiThongTinXacThucAnToan(d,s.AccountId,password);
+        new TaiKhoan(d).doiThongTinXacThucAnToan(s.Account(), password).KiemTra();
         Audit.Save(d,s.AccountId,"MATKHAU","TaiKhoan",s.AccountId.ToString());
         return true;
     });

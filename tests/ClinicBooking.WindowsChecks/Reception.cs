@@ -29,8 +29,14 @@ internal static partial class Program
         {
             await Page("ManHinhTraCuuLichHen");
             await Select(visits,r=>r.Field<int>("MaLichHen")==ids[i]);await Click(visits,i==0?"arrive":"absent");
-            var page=await Page("ManHinhTiepNhan");Field<CheckBox>(page,"matched").Checked=true;
-            await Click(page,"apply");if(i==1) await Confirm();await Feedback(page,i==0?"Đã tiếp nhận":"Không đến");page.Close();
+            var page=await Page("ManHinhTiepNhan");
+            var summary=Field<Label>(page,"summary");
+            await Wait(()=>summary.Text.StartsWith($"Lịch #{ids[i]} ·") ? summary : null,"Tải đúng lịch tiếp nhận");
+            Field<CheckBox>(page,"matched").Checked=true;
+            await Click(page,"apply");if(i==1) await Confirm();var expected=i==0?"Đã tiếp nhận":"Không đến";
+            try { await Feedback(page,expected); }
+            catch (TimeoutException ex) { throw new InvalidOperationException(summary.Text+" · "+Field<Label>(page,"feedback").Text,ex); }
+            page.Close();
         }
         Console.WriteLine("Windows UC19/20 đạt.");
     }

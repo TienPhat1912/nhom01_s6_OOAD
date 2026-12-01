@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace ClinicBooking.Domain;
 
-public sealed class TaiKhoan
+public sealed class TaiKhoan(IClinicData? storage=null) : StoredEntity(storage)
 {
     public int maTaiKhoan { get; set; }
     public string maVaiTro { get; set; } = string.Empty;
@@ -26,104 +26,139 @@ public sealed class TaiKhoan
 
     public void ngungHoatDong() => dangHoatDong=false;
 
-    public static bool kiemTraDangNhapDuyNhat(IClinicData d,string login) => !kiemTraTonTai(d,login);
+    public bool kiemTraDangNhapDuyNhat(string tenDangNhap) => !kiemTraTonTai(tenDangNhap);
 
-    public static int capTaiKhoanVaGanVaiTro(IClinicData d,int actor,AccountIssue e,string password)
+    public KetQuaThaoTac capTaiKhoanVaGanVaiTro(ThongTinTaiKhoanMoi thongTinTaiKhoan, VaiTro vaiTro, BacSi? hoSoBacSi, TaiKhoan nguoiThucHien)
     {
-        var model=new TaiKhoan(); model.ganVaiTro(new VaiTro {maVaiTro=e.Role});
-        int account=taoTaiKhoan(d,e.Login,d.HashPassword(password),model.maVaiTro,new(e.Name,e.Email,e.Phone,null));
-        if (e.Role=="BS") d.Query("LinkDoctor",("doctor",e.Doctor),("account",account));
-        Audit.Save(d,actor,"CAPTAIKHOAN","TaiKhoan",account.ToString(),e.Role);return account;
+        var account = taoTaiKhoan(thongTinTaiKhoan.TenDangNhap,thongTinTaiKhoan.MatKhau,vaiTro,thongTinTaiKhoan.LienHe);
+        if (vaiTro.maVaiTro=="BS") Data.Query("LinkDoctor",("doctor",hoSoBacSi?.maBacSi),("account",account.maTaiKhoan));
+        Audit.Save(Data,nguoiThucHien.maTaiKhoan,"CAPTAIKHOAN","TaiKhoan",account.maTaiKhoan.ToString(),vaiTro.maVaiTro);
+        return new("Đã tạo", account.maTaiKhoan.ToString());
     }
 
-    public static ManagedAccount layThongTinQuanLyTaiKhoan(IClinicData d,int id) => ManagedAccounts.Get(d,id);
+    public ThongTinQuanLyTaiKhoan layThongTinQuanLyTaiKhoan(TaiKhoan taiKhoan) => ManagedAccounts.Get(Data,taiKhoan.maTaiKhoan);
 
-    public static ManagedAccount layTaiKhoanVaVaiTro(IClinicData d,int id) => ManagedAccounts.Get(d,id);
+    public ThongTinQuanLyTaiKhoan layTaiKhoanVaVaiTro(TaiKhoan taiKhoan) => ManagedAccounts.Get(Data,taiKhoan.maTaiKhoan);
 
-    public static void kiemTraTrungPhamViVaQuanTriCuoiCung(IClinicData d,AccountChange c)
+    public KetQuaThaoTac kiemTraTrungPhamViVaQuanTriCuoiCung(TaiKhoan taiKhoan, DuLieuSuaTaiKhoan thayDoi, TaiKhoan nguoiThucHien)
     {
-        if (ManagedAccounts.Get(d,c.Original.Id)!=c.Original) throw new InvalidOperationException("Tài khoản vừa thay đổi. Hãy tải lại.");
-        var n=c.Updated;
-        IdentityRules.LoginName(n.Login);IdentityRules.Contact(new(n.Name,n.Email,n.Phone,null),d.UtcNow);
-        var other=d.Query("AccountByLogin",("login",n.Login.Trim().ToLowerInvariant())).First();
-        if (other!=null && other.Field<int>("MaTaiKhoan")!=c.Original.Id) throw new InvalidOperationException("Tên đăng nhập đã tồn tại.");
-        if (n.Role!=c.Original.Role) throw new InvalidOperationException("Đổi vai trò qua chức năng Phân quyền.");
-        ManagedAccounts.LastAdmin(d,c.Original,n.Role,n.Active);
+        if (taiKhoan.maTaiKhoan!=thayDoi.Original.Id || ManagedAccounts.Get(Data,taiKhoan.maTaiKhoan)!=thayDoi.Original)
+            return new("Dữ liệu đã thay đổi",LyDo:"Tài khoản vừa thay đổi. Hãy tải lại.");
+        if (nguoiThucHien.maVaiTro!="QTV") throw new UnauthorizedAccessException("Cần quyền quản trị.");
+        var n=thayDoi.Updated;
+        if (n.Id!=taiKhoan.maTaiKhoan || n.Role!=thayDoi.Original.Role)
+            return new("Sai phạm vi cập nhật",LyDo:"Đổi vai trò qua chức năng Phân quyền.");
+        var valid=KetQuaThaoTac.Validate(()=> {
+            IdentityRules.LoginName(n.Login);
+            IdentityRules.Contact(new(n.Name,n.Email,n.Phone,null),Data.UtcNow);
+        });
+        if (valid.LyDo!=null) return valid;
+        var other=Data.Query("AccountByLogin",("login",n.Login.Trim().ToLowerInvariant())).First();
+        if (other!=null && (int)other["MaTaiKhoan"]!=taiKhoan.maTaiKhoan)
+            return new("Tên đăng nhập bị trùng",LyDo:"Tên đăng nhập đã tồn tại.");
+        return ManagedAccounts.LastAdmin(Data,thayDoi.Original,n.Role,n.Active);
     }
 
-    public static void capNhatNeuDuLieuVanHienHanh(IClinicData d,int actor,AccountChange c)
+    public KetQuaThaoTac capNhatNeuDuLieuVanHienHanh(TaiKhoan taiKhoan, ThongTinQuanLyTaiKhoan duLieuLucMo, DuLieuSuaTaiKhoan thayDoi, TaiKhoan nguoiThucHien)
     {
-        kiemTraTrungPhamViVaQuanTriCuoiCung(d,c);
+        if (duLieuLucMo!=thayDoi.Original) throw new InvalidOperationException("Bản dữ liệu lúc mở không khớp.");
+        var c = thayDoi;
+        kiemTraTrungPhamViVaQuanTriCuoiCung(taiKhoan,c,nguoiThucHien).KiemTra();
         var n=c.Updated; var account=new TaiKhoan {dangHoatDong=true};if (!n.Active) account.ngungHoatDong();
-        d.Query("SetAccount",("id",c.Original.Id),("login",n.Login.Trim().ToLowerInvariant()),("name",n.Name.Trim()),
+        Data.Query("SetAccount",("id",c.Original.Id),("login",n.Login.Trim().ToLowerInvariant()),("name",n.Name.Trim()),
             ("email",n.Email),("phone",n.Phone),("active",account.dangHoatDong));
-        Audit.Save(d,actor,"SUA_TAIKHOAN","TaiKhoan",c.Original.Id.ToString(),JsonSerializer.Serialize(c));
+        Audit.Save(Data,nguoiThucHien.maTaiKhoan,"SUA_TAIKHOAN","TaiKhoan",c.Original.Id.ToString(),JsonSerializer.Serialize(c));
+        return new("Đã cập nhật");
     }
 
-    public static void kiemTraQuanTriCuoiCungVaVaiTro(IClinicData d,AccountChange c)
+    public KetQuaThaoTac kiemTraQuanTriCuoiCungVaVaiTro(TaiKhoan taiKhoan, VaiTro vaiTroMoi)
     {
-        if (ManagedAccounts.Get(d,c.Original.Id)!=c.Original) throw new InvalidOperationException("Tài khoản vừa thay đổi.");
-        var role=c.Updated.Role;
-        if (role is not ("BN" or "QTV" or "NV" or "BS") || role=="BN" && c.Original.Patient==null)
-            throw new InvalidOperationException("Vai trò không phù hợp với hồ sơ.");
-        ManagedAccounts.LastAdmin(d,c.Original,role,c.Original.Active);
+        var current=layTaiKhoanVaVaiTro(taiKhoan);
+        var role=vaiTroMoi.maVaiTro;
+        if (role is not ("BN" or "QTV" or "NV" or "BS") || role=="BN" && current.Patient==null)
+            return new("Vai trò không hợp lệ",LyDo:"Vai trò không phù hợp với hồ sơ.");
+        return ManagedAccounts.LastAdmin(Data,current,role,current.Active);
     }
 
-    public static void ganVaiTroVaGhiLichSu(IClinicData d,int actor,AccountChange c)
+    public KetQuaThaoTac ganVaiTroVaGhiLichSu(TaiKhoan taiKhoan, VaiTro vaiTroMoi, BacSi? hoSoBacSi, TaiKhoan nguoiThucHien)
     {
-        var model=new TaiKhoan();model.ganVaiTro(new VaiTro {maVaiTro=c.Updated.Role});
-        var doctor=model.maVaiTro=="BS"?c.Updated.Doctor:null;
-        d.Query("SetRole",("id",c.Original.Id),("role",model.maVaiTro),("doctor",doctor));
-        if (doctor!=null) d.Query("LinkDoctor",("doctor",doctor),("account",c.Original.Id));
-        Audit.Save(d,actor,"PHANQUYEN","TaiKhoan",c.Original.Id.ToString(),$"{c.Original.Role} → {model.maVaiTro}");
+        var original = layTaiKhoanVaVaiTro(taiKhoan);
+        taiKhoan.ganVaiTro(vaiTroMoi);
+        var doctor=taiKhoan.maVaiTro=="BS"?hoSoBacSi?.maBacSi:null;
+        Data.Query("SetRole",("id",original.Id),("role",taiKhoan.maVaiTro),("doctor",doctor));
+        if (doctor!=null) Data.Query("LinkDoctor",("doctor",doctor),("account",original.Id));
+        Audit.Save(Data,nguoiThucHien.maTaiKhoan,"PHANQUYEN","TaiKhoan",original.Id.ToString(),$"{original.Role} → {taiKhoan.maVaiTro}");
+        return new("Đã cập nhật");
     }
 
-    public static TaiKhoan xacThucVaKiemTraTrangThai(IClinicData data, string username, string password)
+    public KetQuaXacThuc xacThucVaKiemTraTrangThai(string tenDangNhap, string matKhau)
     {
-        var row = data.Query("AccountByLogin", ("login", username.Trim().ToLowerInvariant())).First();
-        if (row == null || !data.VerifyPassword(password, row.Field<string>("MatKhauBam")!))
-            throw new InvalidOperationException("Thông tin đăng nhập không hợp lệ.");
+        var row = Data.Query("AccountByLogin", ("login", tenDangNhap.Trim().ToLowerInvariant())).First();
+        if (row == null || !Data.VerifyPassword(matKhau, row.Field<string>("MatKhauBam")!))
+            return new(null,"Thông tin đăng nhập không hợp lệ.");
         if (!row.Field<bool>("DangHoatDong"))
-            throw new InvalidOperationException("Tài khoản đã ngừng hoạt động. Vui lòng liên hệ người phụ trách.");
-        return new TaiKhoan
+            return new(null,"Tài khoản đã ngừng hoạt động. Vui lòng liên hệ người phụ trách.");
+        return new(new TaiKhoan
         {
             maTaiKhoan = row.Field<int>("MaTaiKhoan"),
             maVaiTro = row.Field<string>("MaVaiTro")!,
             tenDangNhap = row.Field<string>("TenDangNhap")!,
             tenHienThi = row.Field<string>("TenHienThi")!,
             dangHoatDong = true
+        });
+    }
+
+    public bool kiemTraTonTai(string tenDangNhap) => Data.Query("AccountByLogin",("login",tenDangNhap.Trim().ToLowerInvariant())).Rows.Count>0;
+
+    public TaiKhoan taoTaiKhoan(string tenDangNhap, string matKhau, VaiTro vaiTro, ThongTinLienHe thongTinCaNhan)
+    {
+        var account = new TaiKhoan {
+            tenDangNhap = tenDangNhap.Trim().ToLowerInvariant(), tenHienThi = thongTinCaNhan.Name.Trim(),
+            matKhauBam = Data.HashPassword(matKhau), dangHoatDong = true
         };
+        account.ganVaiTro(vaiTro);
+        account.capNhatLienHe(thongTinCaNhan.Email ?? "", thongTinCaNhan.Phone ?? "");
+        account.maTaiKhoan = Data.Query("AddAccount", ("role", account.maVaiTro), ("login", account.tenDangNhap),
+            ("hash", account.matKhauBam), ("name", account.tenHienThi), ("email", account.email), ("phone", account.soDienThoai))
+            .Rows[0].Field<int>("MaTaiKhoan");
+        return account;
     }
 
-    public static bool kiemTraTonTai(IClinicData d,string username) => d.Query("AccountByLogin",("login",username.Trim().ToLowerInvariant())).Rows.Count>0;
+    public HoSoCaNhan layHoSoCaNhan(TaiKhoan taiKhoan) {
+        var r=Data.Query("Profile",("account",taiKhoan.maTaiKhoan)).First() ?? throw new InvalidOperationException("Không tìm thấy hồ sơ.");
+        return new((int)r["MaTaiKhoan"],(string)r["TenHienThi"],r.Field<string>("Email"),r.Field<string>("SoDienThoai"),(string)r["MaVaiTro"],r.Field<string>("HoTen"),r.Field<DateTime?>("NgaySinh"));
+    }
 
-    public static int taoTaiKhoan(IClinicData d,string login,string hash,string role,PersonalInfo info) =>
-        d.Query("AddAccount",("role",role),("login",login.Trim().ToLowerInvariant()),("hash",hash),("name",info.Name.Trim()),("email",info.Email),("phone",info.Phone)).Rows[0].Field<int>("MaTaiKhoan");
-
-    public static DataRow layHoSoCaNhan(IClinicData d,int account) => d.Query("Profile",("account",account)).First() ?? throw new InvalidOperationException("Không tìm thấy hồ sơ.");
-
-    public static void capNhatThongTinCaNhan(IClinicData d,int account,PersonalInfo info)
+    public KetQuaThaoTac capNhatThongTinCaNhan(TaiKhoan taiKhoan, DuLieuSuaCaNhan thongTinMoi)
     {
-        var model=new TaiKhoan {maTaiKhoan=account}; model.capNhatLienHe(info.Email,info.Phone);
-        var patient=new BenhNhan(); patient.capNhatHoTen(info.Name); patient.capNhatNgaySinh(info.Birth);
-        d.Query("UpdateProfile",("account",account),("name",patient.hoTen),("email",model.email),("phone",model.soDienThoai),("birth",patient.ngaySinh));
+        var model=new TaiKhoan {maTaiKhoan=taiKhoan.maTaiKhoan}; model.capNhatLienHe(thongTinMoi.Contact.Email ?? "",thongTinMoi.Contact.Phone ?? "");
+        var patient=new BenhNhan(); patient.capNhatHoTen(thongTinMoi.Contact.Name); patient.capNhatNgaySinh(thongTinMoi.Contact.Birth);
+        Data.Query("UpdateProfile",("account",taiKhoan.maTaiKhoan),("name",patient.hoTen),("email",model.email),("phone",model.soDienThoai),("birth",patient.ngaySinh));
+        return new("Đã cập nhật");
     }
 
-    public static bool kiemTraMatKhauHienTai(IClinicData d,int account,string current) =>
-        d.VerifyPassword(current,d.Query("CurrentPassword",("account",account)).Rows[0].Field<string>("MatKhauBam")!);
+    public bool kiemTraMatKhauHienTai(TaiKhoan taiKhoan, string matKhauHienTai) =>
+        Data.VerifyPassword(matKhauHienTai,Data.Query("CurrentPassword",("account",taiKhoan.maTaiKhoan)).Rows[0].Field<string>("MatKhauBam")!);
 
-    public static void doiThongTinXacThucAnToan(IClinicData d,int account,string password)
+    public KetQuaThaoTac doiThongTinXacThucAnToan(TaiKhoan taiKhoan, string matKhauMoi)
     {
-        var model=new TaiKhoan(); model.doiMatKhau(d.HashPassword(password));
-        d.Query("UpdatePassword",("account",account),("hash",model.matKhauBam));
+        var model=new TaiKhoan(); model.doiMatKhau(Data.HashPassword(matKhauMoi));
+        Data.Query("UpdatePassword",("account",taiKhoan.maTaiKhoan),("hash",model.matKhauBam));
+        return new("Đã cập nhật");
     }
 
-    public static string xacDinhPhamViTheoVaiTro(string role,string? ownDoctor,string selected) =>
-        role switch
+    public PhamViTruyCap xacDinhPhamViTheoVaiTro(TaiKhoan taiKhoan, NghiepVuXem nghiepVu)
+    {
+        var row = Data.Query("CurrentScope",("account",taiKhoan.maTaiKhoan)).First();
+        if (row==null) return new("",null,null);
+        var viewer = new PhamViTruyCap(row.Field<string>("MaVaiTro")!,row.Field<int?>("MaBenhNhan"),row.Field<string>("MaBacSi"));
+        return viewer.Role switch
         {
-            "BS" when ownDoctor!=null && (selected=="" || selected==ownDoctor) => ownDoctor,
-            "QTV" when !string.IsNullOrWhiteSpace(selected) => selected,
-            "BN" or "NV" when selected=="" => "",
-            _ => throw new UnauthorizedAccessException("Ngoài phạm vi lịch làm việc.")
+            "BS" when viewer.Doctor!=null && (string.IsNullOrEmpty(nghiepVu.MaBacSi) || nghiepVu.MaBacSi==viewer.Doctor) => viewer,
+            "QTV" when !string.IsNullOrWhiteSpace(nghiepVu.MaBacSi) => viewer with {Doctor=nghiepVu.MaBacSi},
+            "BN" when nghiepVu.MaBacSi==null && viewer.Patient!=null => viewer,
+            "NV" when nghiepVu.MaBacSi==null => viewer,
+            _ => new("",null,null)
         };
+    }
 }

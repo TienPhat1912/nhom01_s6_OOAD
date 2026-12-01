@@ -2,7 +2,10 @@ using System.Data;
 
 namespace ClinicBooking.Domain;
 
-public sealed class ThongBao
+public sealed record KhoangThoiGian(DateOnly? Start,DateOnly? End);
+public sealed record NoiDungThongBao(string NoiDung,DateTime ThoiDiemTao,int MaLichHen);
+
+public sealed class ThongBao(IClinicData? storage=null, int? owner=null, Action<ThongBao>? deliver=null) : StoredEntity(storage)
 {
     public int maThongBao { get; set; }
     public int maSuKien { get; set; }
@@ -13,16 +16,34 @@ public sealed class ThongBao
     public static ThongBao tao(SuKienLichHen sk,string loai,string noiDung) =>
         new() { maSuKien=sk.maSuKien,loaiThongBao=loai,noiDung=noiDung,thoiDiemTao=DateTime.UtcNow };
 
-    public static void taoThongBaoDoiVaCapNhatNhac(IClinicData d,int id) => EventNotices.Deliver(d,id);
+    public void taoThongBaoDoiVaCapNhatNhac(SuKienLichHen suKienDoi) => EventNotices.Prepare(Data,suKienDoi.maSuKien,"DOI",deliver);
 
-    public static void taoThongBaoHuyVaBoNhacChuaGui(IClinicData d,int id) => EventNotices.Deliver(d,id);
+    public void taoThongBaoHuyVaBoNhacChuaGui(SuKienLichHen suKienHuy) => EventNotices.Prepare(Data,suKienHuy.maSuKien,"HUY",deliver);
 
-    public static void taoXacNhanVaLapNhacTheoBR10(IClinicData data,int eventId) => EventNotices.Deliver(data,eventId);
+    public void taoXacNhanVaLapNhacTheoBR10(SuKienLichHen suKienDat) => EventNotices.Prepare(Data,suKienDat.maSuKien,"DAT",deliver);
 
-    public static DataTable layThongBaoTheoChuSoHuuVaThoiGian(IClinicData d,int account) => d.Query("NoticeList",("account",account));
+    public EntityRows<ThongBao> layThongBaoTheoChuSoHuuVaThoiGian(TaiKhoan chuSoHuu, KhoangThoiGian? khoangThoiGian)
+    {
+        var start=khoangThoiGian?.Start;
+        var end=khoangThoiGian?.End;
+        if (start>end) throw new InvalidOperationException("Khoảng ngày không hợp lệ.");
+        DateTime? fromUtc=start is { } first && first>DateOnly.MinValue ? first.ToDateTime(TimeOnly.MinValue).AddHours(-7) : null;
+        DateTime? untilUtc=end is { } last && last<DateOnly.MaxValue ? last.AddDays(1).ToDateTime(TimeOnly.MinValue).AddHours(-7) : null;
+        var rows = Data.Query("NoticeList",("account",chuSoHuu.maTaiKhoan),("from",fromUtc),("until",untilUtc));
+        return new(rows,rows.AsEnumerable().Select(r => new ThongBao {
+            maThongBao = (int)r["MaThongBao"], maSuKien = (int)r["MaSuKien"], noiDung = (string)r["NoiDung"],
+            loaiThongBao = (string)r["LoaiThongBao"], thoiDiemTao = (DateTime)r["ThoiDiemTao"]
+        }).ToList());
+    }
 
-    public static int? layThongTinChuSoHuu(IClinicData d,int id) => d.Query("NoticeOwner",("id",id)).First()?.Field<int>("MaTaiKhoan");
+    public TaiKhoan layThongTinChuSoHuu(ThongBao thongBao) {
+        var row=Data.Query("NoticeOwner",("id",thongBao.maThongBao)).First() ?? throw new UnauthorizedAccessException("Không thể xem thông báo này.");
+        return new TaiKhoan {maTaiKhoan=(int)row["MaTaiKhoan"]};
+    }
 
-    public static DataRow layNoiDungVaThoiDiemTao(IClinicData d,int id,int account) =>
-        d.Query("NoticeDetail",("id",id),("account",account)).First()??throw new UnauthorizedAccessException("Không thể xem thông báo này.");
+    public NoiDungThongBao layNoiDungVaThoiDiemTao(ThongBao thongBao) {
+        var row=Data.Query("NoticeDetail",("id",thongBao.maThongBao),("account",owner)).First() ?? throw new UnauthorizedAccessException("Không thể xem thông báo này.");
+        return new((string)row["NoiDung"],(DateTime)row["ThoiDiemTao"],(int)row["MaLichHen"]);
+    }
+
 }

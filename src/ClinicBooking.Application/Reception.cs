@@ -4,43 +4,38 @@ namespace ClinicBooking.Application;
 
 public sealed class DieuKhienTiepNhan(ClinicContext context)
 {
-    public AppointmentDetails xemLichTiepNhan(int id) => context.Read((d,s)=>LichHen.layLichVaTrangThaiHienTai(d,s.AppointmentScope(),id),"NV");
-    public AppointmentDetails xemLichQuaGio(int id) => context.Read((d,s)=>LichHen.layTrangThaiVaGioKetThuc(d,s.AppointmentScope(),id),"NV");
+    public ChiTietLichHen xemLichTiepNhan(int id) => context.Read((d,s)=>new LichHen(storage:d).layLichVaTrangThaiHienTai(new LichHen {maLichHen=id}, s.PhamViTruyCap()).Require(),"NV");
+    public ChiTietLichHen xemLichQuaGio(int id) => context.Read((d,s)=>(new LichHen(storage:d).layTrangThaiVaGioKetThuc(new LichHen {maLichHen=id}, s.PhamViTruyCap())?.ChiTiet).Require(),"NV");
 
-    private static AppointmentDetails kiemTraQuyenTrangThaiNgayVaGio(IClinicData d,AccessScope s,AppointmentDetails selected)
+    private static ChiTietLichHen kiemTraQuyenTrangThaiNgayVaGio(IClinicData d,AccessScope s,ChiTietLichHen selected)
     {
-        var a=ReceptionReview.Current(d,s,selected);
-        if (a.Status!="Đã tiếp nhận") AppointmentReader.Model(a).tiepNhan(d.UtcNow);
-        return a;
+        return ReceptionReview.Current(new LichHen(storage:d).layLichVaTrangThaiHienTai(new LichHen {maLichHen=selected.Id}, s.PhamViTruyCap()).Require(),selected);
     }
-    private static AppointmentDetails kiemTraQuyenThoiDiemVaTrangThai(IClinicData d,AccessScope s,AppointmentDetails selected)
+    private static ChiTietLichHen kiemTraQuyenThoiDiemVaTrangThai(IClinicData d,AccessScope s,ChiTietLichHen selected)
     {
-        var a=ReceptionReview.Current(d,s,selected);
-        if (d.UtcNow<a.Slot.ketThuc) throw new InvalidOperationException("Chưa đến giờ kết thúc.");
-        if (a.Status!="Không đến") AppointmentReader.Model(a).ghiNhanKhongDen(d.UtcNow);
-        return a;
+        return ReceptionReview.Current((new LichHen(storage:d).layTrangThaiVaGioKetThuc(new LichHen {maLichHen=selected.Id}, s.PhamViTruyCap())?.ChiTiet).Require(),selected);
     }
-    public string xacNhanDenKham(AppointmentDetails selected,bool matched)
+    public string xacNhanDenKham(ChiTietLichHen selected,bool matched)
     {
         if (!matched) throw new InvalidOperationException("Thông tin chưa khớp. Hãy đối chiếu hoặc tra cứu lại.");
         return context.Write((d,s)=>
         {
             var a=kiemTraQuyenTrangThaiNgayVaGio(d,s,selected);
-            return a.Status=="Đã tiếp nhận"?a.Status:LichHen.tiepNhanNeuVanDuDieuKien(d,s.AccountId,a);
+            return new LichHen(storage:d).tiepNhanNeuVanDuDieuKien(new LichHen {maLichHen=a.Id}, s.Account(), d.UtcNow).Status;
         },"NV");
     }
-    public string ghiNhanKhongDen(AppointmentDetails selected) => context.Write((d,s)=>
+    public string ghiNhanKhongDen(ChiTietLichHen selected) => context.Write((d,s)=>
     {
         var a=kiemTraQuyenThoiDiemVaTrangThai(d,s,selected);
-        return a.Status=="Không đến"?a.Status:LichHen.ghiKhongDenNeuVanDuDieuKien(d,s.AccountId,a);
+        return new LichHen(storage:d).ghiKhongDenNeuVanDuDieuKien(new LichHen {maLichHen=a.Id}, s.Account(), d.UtcNow).Status;
     },"NV");
 }
 internal static class ReceptionReview
 {
-    internal static AppointmentDetails Current(IClinicData d,AccessScope s,AppointmentDetails original)
+    internal static ChiTietLichHen Current(ChiTietLichHen a,ChiTietLichHen original)
     {
-        var a=AppointmentReader.Detail(d,s.AppointmentScope(),original.Id);
-        if (a.Patient!=original.Patient || a.Slot.maKhungGio!=original.Slot.maKhungGio || a.PatientName!=original.PatientName)
+        if (a.Patient!=original.Patient || a.Slot.maKhungGio!=original.Slot.maKhungGio || a.PatientName!=original.PatientName ||
+            a.Doctor!=original.Doctor || a.Slot.batDau!=original.Slot.batDau || a.Slot.ketThuc!=original.Slot.ketThuc)
             throw new InvalidOperationException("Lịch hoặc bệnh nhân đã thay đổi. Hãy đối chiếu lại.");
         return a;
     }

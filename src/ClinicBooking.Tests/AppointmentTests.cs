@@ -11,7 +11,7 @@ public class AppointmentTests
     public void ExactTwoHoursAndReceptionCutoffs()
     {
         var now=DateTime.UtcNow;
-        var a=new LichHen(new KhungGio {batDau=now.AddHours(2)}) {trangThai="Đã xác nhận"};
+        var a=new LichHen(new KhungGio {batDau=now.AddHours(2)}) {trangThai=TrangThaiLichHen.DaXacNhan};
         Assert.True(a.coTheDoiHuy(now,false));
         Assert.False(a.coTheDoiHuy(now.AddTicks(1),false));
         Assert.True(a.coTheDoiHuy(now.AddHours(2).AddTicks(-1),true));
@@ -27,13 +27,19 @@ public class AppointmentTests
         var staff=new DieuKhienLichHen(TestContext.Login("nhanvien"));
         var schedule=new DieuKhienLichLamViec(TestContext.Login("admin"));
         var day=DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7)).AddDays(55);
-        var request=new ScheduleRequest("BS-DEMO-A",ScheduleMode.Supplement,day,day,"SANG",0,0,0,null,"",Guid.NewGuid());
+        var request=new DuLieuLapLich("BS-DEMO-A",ScheduleMode.Supplement,day,day,"SANG",0,0,0,null,"",Guid.NewGuid());
         int shift=schedule.xacNhanTaoLich(schedule.deXuatTaoLich(request));
         var slots=schedule.xemCaVaKhungGioTheoNgay(request.Doctor,day).Slots;
         int old=slots.Rows[0].Field<int>("MaKhungGio"),next=slots.Rows[1].Field<int>("MaKhungGio");
         var booking=new DieuKhienDatLich(mine);
         var patient=booking.layHoSoBenhNhanDangNhap().Field<int>("MaBenhNhan");
         int id=booking.xacNhanDatLich(booking.xemTomTatDatLich(patient,old,Guid.NewGuid()));
+        var other=TestContext.Login("benhnhan2");
+        Assert.Null(other.Read((d,s)=>new LichHen(storage:d).layChiTietVaTrangThaiHienTai(new() {maLichHen=id},s.PhamViTruyCap())));
+        Assert.Null(mine.Read((d,s)=>new LichHen(storage:d).layChiTietVaTrangThaiHienTai(new() {maLichHen=-1},s.PhamViTruyCap())));
+        var detail=mine.Read((d,s)=>new LichHen(storage:d).layChiTietVaTrangThaiHienTai(new() {maLichHen=id},s.PhamViTruyCap()));
+        Assert.Equal(id,detail!.Id);
+        Assert.Equal("Đã xác nhận",detail.Status);
         var close=request with {Mode=ScheduleMode.Close,ShiftId=shift,SlotId=old,Reason="Họp",RequestId=Guid.NewGuid()};
         Assert.Throws<InvalidOperationException>(()=>schedule.deNghiDong(close));
         Assert.Throws<UnauthorizedAccessException>(()=>new DieuKhienLichHen(TestContext.Login("benhnhan2")).moHuyLich(id));

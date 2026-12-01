@@ -6,14 +6,8 @@ namespace ClinicBooking.Application;
 
 public static class DieuKhienDieuKienDat
 {
-    public static KhungGio kiemTraDieuKienDat(IClinicData data,int benhNhan,int khungGio,int? maLichLoaiTru)
-    {
-        BacSi.kiemTraHoatDongBacSiVaKhoa(data,khungGio);
-        var slot=LichLamViec.kiemTraCaTheoNgayVaTrangThaiKhungGio(data,khungGio);
-        LichHen.kiemTraLichDangChiemKhungGio(data,khungGio,maLichLoaiTru);
-        LichHen.kiemTraGiaoNhau(data,benhNhan,slot,maLichLoaiTru);
-        return slot;
-    }
+    public static (KhungGio Slot,string Doctor) kiemTraDieuKienDat(IClinicData data,int benhNhan,int khungGio,int? maLichLoaiTru) =>
+        BookingAvailability.Check(data,benhNhan,khungGio,maLichLoaiTru);
 }
 
 public sealed class DieuKhienDatLich(ClinicContext context)
@@ -33,35 +27,35 @@ public sealed class DieuKhienDatLich(ClinicContext context)
     public BookingChoice xemTomTatDatLich(int patient,int slot,Guid key) => context.Read((d,s)=>
     {
         var person=kiemTraHoSoVaPhamViTheoVaiTro(d,s,patient);
-        var chosen=d.Query("SlotDetail",("slot",slot)).First() ?? throw new InvalidOperationException("Khung giờ không tồn tại.");
-        return new BookingChoice(new(patient,slot,key),person.Field<string>("HoTen")!,chosen.Field<string>("BacSi")!,
-            chosen.Field<DateTime>("BatDau"),chosen.Field<DateTime>("KetThuc"));
+        var (chosen,doctor)=DieuKhienDieuKienDat.kiemTraDieuKienDat(d,patient,slot,null);
+        return new BookingChoice(new(patient,slot,key),person.Field<string>("HoTen")!,doctor,chosen.batDau,chosen.ketThuc);
     },"BN","NV");
 
     public int xacNhanDatLich(BookingChoice choice)
     {
         var r=choice.Request;
+        ThongBao? notice=null;
         var result=context.Write((d,s)=>
         {
             kiemTraHoSoVaPhamViTheoVaiTro(d,s,r.Patient);
-            var replay=LichHen.timKetQuaYeuCauDat(d,s.AccountId,r);
-            if (replay!=null) return new AppointmentResult(replay.Value,null);
-            var slot=DieuKhienDieuKienDat.kiemTraDieuKienDat(d,r.Patient,r.Slot,null);
-            if (slot.batDau!=choice.Start || slot.ketThuc!=choice.End) throw new InvalidOperationException("Giờ khám đã thay đổi. Vui lòng chọn lại.");
-            return LichHen.datLichVaChiemChoNeuConHopLe(d,s.AccountId,r,slot);
+            var patient=new BenhNhan {maBenhNhan=r.Patient};
+            var slot=new KhungGio {maKhungGio=r.Slot,batDau=choice.Start,ketThuc=choice.End};
+            var saved=new LichHen(storage:d).datLichVaChiemChoNeuConHopLe(patient,slot,s.Account(),r.Key.ToString("D"));
+            if (saved.Event is int id) new ThongBao(d,deliver:n=>notice=n).taoXacNhanVaLapNhacTheoBR10(new SuKienLichHen {maSuKien=id});
+            return saved;
         },"BN","NV");
-        if (result.Event is int eventId)
-            PostCommitNotice.Try(context,d=>ThongBao.taoXacNhanVaLapNhacTheoBR10(d,eventId));
+        PostCommitNotice.Try(context,notice);
         return result.Appointment;
     }
 }
 
 internal static class PostCommitNotice
 {
-    internal static void Try(ClinicContext context,Action<IClinicData> deliver)
+    internal static void Try(ClinicContext context,ThongBao? notice)
     {
+        if (notice==null) return;
         // The committed event remains available for the notification worker to retry.
-        try { context.Write((d,_)=> { deliver(d); return true; },"BN","NV"); }
+        try { context.Write((d,_)=> { EventNotices.Save(d,notice); return true; },"BN","NV"); }
         catch (Exception ex) when (ex is DbException or InvalidOperationException or UnauthorizedAccessException)
         { System.Diagnostics.Trace.TraceWarning("Thông báo đang chờ xử lý lại."); }
     }

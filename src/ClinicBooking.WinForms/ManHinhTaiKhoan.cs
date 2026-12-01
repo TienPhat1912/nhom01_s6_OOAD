@@ -14,7 +14,7 @@ internal sealed class ManHinhTaiKhoan : EntryForm
         role.Items.AddRange(["NV","BS","QTV","BN"]);role.SelectedIndex=0;
         var doctor=Input("Mã bác sĩ nếu gán vai trò BS","doctor");var active=Add("Đang hoạt động","active",new CheckBox {Checked=true});
         var password=Input("Mật khẩu khi cấp mới","password",true);
-        ManagedAccount? original=null;
+        ThongTinQuanLyTaiKhoan? original=null;
         async Task LoadAccount()
         {
             int key=(int)id.Value;original=await Task.Run(()=>c.xemTaiKhoan(key));
@@ -34,7 +34,7 @@ internal sealed class ManHinhTaiKhoan : EntryForm
             if (original==null || id.Value!=original.Id) throw new InvalidOperationException("Tải tài khoản trước khi sửa.");
             var before=original;
             if (roles && await Task.Run(()=>c.xemVaiTroTaiKhoan(before.Id))!=before) throw new InvalidOperationException("Tài khoản đã đổi, cần tải lại.");
-            var change=new AccountChange(before,before with {Login=login.Text.Trim(),Name=name.Text.Trim(),Role=role.Text,Doctor=doctor.Text.Trim(),
+            var change=new DuLieuSuaTaiKhoan(before,before with {Login=login.Text.Trim(),Name=name.Text.Trim(),Role=role.Text,Doctor=doctor.Text.Trim(),
                 Email=email.Text.Trim(),Phone=phone.Text.Trim(),Active=active.Checked});
             await Task.Run(()=>{if (roles)c.deXuatPhanQuyen(change);else c.deXuatCapNhatTaiKhoan(change);});
             if (!Confirm(roles?$"Đổi vai trò #{before.Id} từ {before.Role} sang {change.Updated.Role}":$"Cập nhật #{before.Id} · {change.Updated.Name} · {(change.Updated.Active?"Hoạt động":"Ngừng hoạt động")}")) return;

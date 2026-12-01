@@ -1,7 +1,9 @@
 namespace ClinicBooking.Domain;
 
-public static class PhienDangNhap
+public sealed class PhienDangNhap(ISessionIssuer sessions)
 {
-    public static SessionTicket thietLapPhien(ISessionIssuer sessions, TaiKhoan account) =>
-        sessions.Issue(account);
+    public TaiKhoan taiKhoan {get;private init;} = null!;
+    public VaiTro vaiTro {get;private init;} = null!;
+    public SessionTicket Ticket { get; private init; } = null!;
+    public PhienDangNhap thietLapPhien(TaiKhoan taiKhoan) => new(sessions) {taiKhoan=taiKhoan, vaiTro=new VaiTro {maVaiTro=taiKhoan.maVaiTro}, Ticket=sessions.Issue(taiKhoan)};
 }

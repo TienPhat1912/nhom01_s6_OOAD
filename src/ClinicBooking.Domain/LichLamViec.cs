@@ -3,54 +3,80 @@ using System.Text.Json;
 
 namespace ClinicBooking.Domain;
 
-public static class LichLamViec
+public sealed class LichLamViec(IClinicData data, Guid? requestId=null)
 {
-    public static DataTable layCaVaTrangThaiTheoNgay(IClinicData data,string doctor,DateOnly day) =>
-        data.Query("DailySlots",("doctor",doctor),("day",day));
-
-    public static ScheduleView layQuyTacVaCaTheoNgay(IClinicData data,string doctor,DateOnly start,DateOnly end)
+    public EntityRows<CaTheoNgay> layCaVaTrangThaiTheoNgay(BacSi bacSi, DateOnly ngay)
     {
-        if (end<start) throw new InvalidOperationException("Khoảng ngày không hợp lệ.");
-        var rules=data.Query("ScheduleRules",("doctor",doctor));
-        var slots=data.Query("ScheduleRows",("doctor",doctor),("start",start),("end",end));
-        bool outside=rules.Rows.Count>0 && !rules.AsEnumerable().Any(r=>DateOnly.FromDateTime(r.Field<DateTime>("TuNgay"))<=end &&
-            DateOnly.FromDateTime(r.Field<DateTime>("DenNgay"))>=start);
-        return new(rules,slots,outside ? "Ngoài phạm vi quy tắc, không có ca bổ sung." : "Chưa thiết lập ca trong khoảng đã chọn.");
+        var rows = data.Query("DailySlots",("doctor",bacSi.maBacSi),("day",ngay));
+        var shifts = rows.AsEnumerable().DistinctBy(r => (int)r["MaCaNgay"]).Select(r => new CaTheoNgay {
+            maCaNgay = (int)r["MaCaNgay"], maBacSi = bacSi.maBacSi, ngayLamViec = ngay, maCa = (string)r["MaCa"],
+            maQuyTacNguon = r.Field<int?>("MaQuyTacNguon"), daChinhRieng = (bool)r["DaChinhRieng"],
+            batDau = (DateTime)r["CaBatDau"], ketThuc = (DateTime)r["CaKetThuc"], dangMo = (bool)r["CaMo"]
+        }).ToList();
+        return new(rows, shifts);
     }
 
-    public static ScheduleView layCaKhungGioVaTrangThai(IClinicData data,string doctor,DateOnly start,DateOnly end) =>
-        layQuyTacVaCaTheoNgay(data,doctor,start,end);
-
-    public static int? timKetQuaYeuCau(IClinicData data,int account,ScheduleRequest request) =>
-        RequestJournal.Find(data,account,"LICHLAMVIEC",request.RequestId,JsonSerializer.Serialize(request));
-
-    public static List<PlannedShift> lapPhuongAnTheoQuyUoc(ScheduleRequest request) =>
-        ScheduleEngine.Expand(request);
-
-    public static SchedulePreview kiemTraToanBoPhuongAn(IClinicData data,ScheduleRequest request,List<PlannedShift> shifts) =>
-        ScheduleEngine.Create(data,request,shifts).Preview();
-
-    public static int taoToanBoNeuConHopLe(IClinicData data,int account,SchedulePreview preview) =>
-        ScheduleEngine.Commit(data,account,preview);
-
-    public static ScheduleEngine lapPhuongAnDinhKy(IClinicData data,ScheduleRequest r) => ScheduleEngine.Adjust(data,r);
-    public static ScheduleEngine lapPhuongAnMotNgay(IClinicData data,ScheduleRequest r) => ScheduleEngine.Adjust(data,r);
-    public static ScheduleEngine lapPhuongAnGiaHan(IClinicData data,ScheduleRequest r) => ScheduleEngine.Adjust(data,r);
-    public static ScheduleEngine lapPhuongAnMoLai(IClinicData data,ScheduleRequest r) => ScheduleEngine.Adjust(data,r);
-    public static void kiemTraPhamViTrangThaiVaChongLan(IClinicData data,ScheduleRequest r) =>
-        BacSi.kiemTraBacSiVaChuyenKhoaHoatDong(data,r.Doctor);
-    public static int apDungToanBoNeuConHopLe(IClinicData data,int account,SchedulePreview preview) =>
-        ScheduleEngine.Commit(data,account,preview);
-    public static ScheduleEngine kiemTraPhamViThoiDiemVaTrangThai(IClinicData data,ScheduleRequest r) => ScheduleEngine.Adjust(data,r);
-    public static int dongToanBoNeuConHopLeVaGhiNhanCaChinhRieng(IClinicData data,int account,SchedulePreview preview) =>
-        ScheduleEngine.Commit(data,account,preview);
-
-    public static KhungGio kiemTraCaTheoNgayVaTrangThaiKhungGio(IClinicData data,int id)
+    public QuyTacVaCa layQuyTacVaCaTheoNgay(BacSi bacSi, DateOnly tuNgay, DateOnly denNgay)
     {
-        var row=data.Query("SlotDetail",("slot",id)).First() ?? throw new InvalidOperationException("Không tìm thấy khung giờ.");
-        var slot=new KhungGio {maKhungGio=id,maCaNgay=row.Field<int>("MaCaNgay"),batDau=row.Field<DateTime>("BatDau"),ketThuc=row.Field<DateTime>("KetThuc"),dangMo=row.Field<bool>("DangMo")};
-        if (!slot.dangMo || !row.Field<bool>("CaMo") || !slot.chuaBatDau(data.UtcNow) || slot.batDau<row.Field<DateTime>("CaBatDau") || slot.ketThuc>row.Field<DateTime>("CaKetThuc"))
-            throw new InvalidOperationException("Ca hoặc khung đã đóng, ngoài ca hoặc đã bắt đầu.");
-        return slot;
+        if (denNgay<tuNgay) throw new InvalidOperationException("Khoảng ngày không hợp lệ.");
+        var rules=data.Query("ScheduleRules",("doctor",bacSi.maBacSi));
+        var slots=data.Query("ScheduleRows",("doctor",bacSi.maBacSi),("start",tuNgay),("end",denNgay));
+        var inRange=rules.Clone();
+        foreach (var row in rules.AsEnumerable().Where(r=>DateOnly.FromDateTime(r.Field<DateTime>("TuNgay"))<=denNgay &&
+            DateOnly.FromDateTime(r.Field<DateTime>("DenNgay"))>=tuNgay)) inRange.ImportRow(row);
+        bool outside=rules.Rows.Count>0 && inRange.Rows.Count==0;
+        return new(inRange,slots,outside ? "Ngoài phạm vi quy tắc, không có ca bổ sung." : "Chưa thiết lập ca trong khoảng đã chọn.");
     }
+
+    public EntityRows<CaVaKhung> layCaKhungGioVaTrangThai(BacSi bacSi, DateOnly ngay) {
+        var rows=data.Query("ScheduleRows",("doctor",bacSi.maBacSi),("start",ngay),("end",ngay));
+        return new(rows,CaVaKhung.Read(rows.AsEnumerable(),bacSi.maBacSi));
+    }
+
+    public KetQuaApDungLich? timKetQuaYeuCau(TaiKhoan nguoiThucHien, string maYeuCau) => RequestJournal.FindSchedule(data,nguoiThucHien.maTaiKhoan,Guid.Parse(maYeuCau));
+
+    public PhuongAnLich lapPhuongAnTheoQuyUoc(BacSi bacSi, DuLieuLapLich duLieuLapLich) {
+        var request=duLieuLapLich with {Doctor=bacSi.maBacSi};
+        return ScheduleEngine.Create(data,request,ScheduleEngine.Expand(request)).Preview();
+    }
+
+    public KetQuaThaoTac kiemTraToanBoPhuongAn(PhuongAnLich phuongAn) => phuongAn.Validation;
+
+    public KetQuaApDungLich taoToanBoNeuConHopLe(PhuongAnLich phuongAn, TaiKhoan nguoiThucHien, string maYeuCau)
+    {
+        if (Guid.Parse(maYeuCau)!=phuongAn.Request.RequestId) throw new InvalidOperationException("Mã yêu cầu không khớp phương án.");
+        return ScheduleEngine.Commit(data,nguoiThucHien.maTaiKhoan,phuongAn,ScheduleMode.Recurring,ScheduleMode.Supplement);
+    }
+
+    public PhuongAnLich lapPhuongAnDinhKy(QuyTacLich quyTac, DateOnly ngayHieuLuc, DuLieuSuaDinhKy thayDoi) => ScheduleEngine.Adjust(data,thayDoi.Request with {Mode=ScheduleMode.ReplaceRule,RuleId=quyTac.maQuyTac,Doctor=quyTac.maBacSi,Start=ngayHieuLuc}).Preview();
+
+    public PhuongAnLich lapPhuongAnMotNgay(CaTheoNgay ca, DuLieuSuaCa thayDoi) => ScheduleEngine.Adjust(data,thayDoi.Request with {Mode=ScheduleMode.Move,ShiftId=ca.maCaNgay,Doctor=ca.maBacSi,Start=ca.ngayLamViec}).Preview();
+
+    public PhuongAnLich lapPhuongAnGiaHan(QuyTacLich quyTac, DateOnly denNgayMoi)
+    {
+        var extension = new DuLieuLapLich(quyTac.maBacSi,ScheduleMode.Extend,default,denNgayMoi,
+            string.Empty,0,quyTac.maQuyTac,0,null,string.Empty,requestId ?? Guid.NewGuid());
+        return ScheduleEngine.Adjust(data,extension).Preview();
+    }
+
+    public PhuongAnLich lapPhuongAnMoLai(PhamViMoLai phamViMoLai) => ScheduleEngine.Adjust(data,phamViMoLai.Request with {Mode=ScheduleMode.Reopen}).Preview();
+
+    public static KetQuaThaoTac kiemTraPhamViTrangThaiVaChongLan(PhuongAnLich phuongAn) => phuongAn.Validation;
+
+    public KetQuaApDungLich apDungToanBoNeuConHopLe(PhuongAnLich phuongAn, TaiKhoan nguoiThucHien) => ScheduleEngine.Commit(data,nguoiThucHien.maTaiKhoan,phuongAn,ScheduleMode.ReplaceRule,ScheduleMode.Move,ScheduleMode.Extend,ScheduleMode.Reopen);
+
+    public KetQuaThaoTac kiemTraPhamViThoiDiemVaTrangThai(PhamViDong phamViDong, DateTime thoiDiem) {
+        phamViDong.Plan=null;
+        return KetQuaThaoTac.Validate(()=>phamViDong.Plan=ScheduleEngine.Adjust(data,phamViDong.Request with {Mode=ScheduleMode.Close},thoiDiem).Preview());
+    }
+
+    public KetQuaApDungLich dongToanBoNeuConHopLeVaGhiNhanCaChinhRieng(PhamViDong phamViDong, TaiKhoan nguoiThucHien) => ScheduleEngine.Commit(data,nguoiThucHien.maTaiKhoan,phamViDong.Plan ?? throw new InvalidOperationException("Cần kiểm tra phạm vi đóng."),ScheduleMode.Close);
+
+    public TinhTrangKhungGio kiemTraCaTheoNgayVaTrangThaiKhungGio(KhungGio khungGio) {
+        var r=data.Query("SlotDetail",("slot",khungGio.maKhungGio)).First();
+        if (r==null) return new(null,null,false,false,null);
+        var slot=new KhungGio {maKhungGio=(int)r["MaKhungGio"],maCaNgay=(int)r["MaCaNgay"],batDau=(DateTime)r["BatDau"],ketThuc=(DateTime)r["KetThuc"],dangMo=(bool)r["DangMo"]};
+        return new(slot,slot.maCaNgay,(bool)r["CaMo"],BookingAvailability.AvailableSlot(r,data.UtcNow)!=null,(string)r["BacSi"]);
+    }
+
 }

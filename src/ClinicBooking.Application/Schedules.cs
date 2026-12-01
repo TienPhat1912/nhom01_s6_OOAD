@@ -5,65 +5,73 @@ namespace ClinicBooking.Application;
 
 public sealed class DieuKhienLichLamViec(ClinicContext context)
 {
-    public ScheduleView xemLichLamViec(string doctor,DateOnly start,DateOnly end) => context.Read((data,scope)=>
+    public QuyTacVaCa xemLichLamViec(string doctor,DateOnly start,DateOnly end) => context.Read((data,scope)=>
     {
-        var allowed=TaiKhoan.xacDinhPhamViTheoVaiTro(scope.Role,scope.DoctorId,doctor);
-        return LichLamViec.layQuyTacVaCaTheoNgay(data,allowed,start,end);
+        var allowed=new TaiKhoan(data).xacDinhPhamViTheoVaiTro(scope.Account(),new NghiepVuXem(doctor));
+        if (allowed.Doctor==null) throw new UnauthorizedAccessException("Ngoài phạm vi được phép xem lịch.");
+        return new LichLamViec(data).layQuyTacVaCaTheoNgay(new BacSi {maBacSi=allowed.Doctor}, start, end);
     },"QTV","BS");
 
-    public (ScheduleView View, DataTable History) xemLichCanDieuChinh(string doctor,DateOnly start,DateOnly end) =>
-        context.Read((data,_) => (LichLamViec.layQuyTacVaCaTheoNgay(data,doctor,start,end),
-            LichHen.layLichHenLienQuan(data,doctor,start,end)),"QTV");
+    public (QuyTacVaCa View, DataTable History) xemLichCanDieuChinh(string doctor,DateOnly start,DateOnly end) =>
+        context.Read((data,_) => (new LichLamViec(data).layQuyTacVaCaTheoNgay(new BacSi {maBacSi=doctor}, start, end),
+            new LichHen(storage:data).layLichHenLienQuan(new BacSi {maBacSi=doctor}, start, end).Table),"QTV");
 
-    public ScheduleView xemCaVaKhungGioTheoNgay(string doctor,DateOnly day) => context.Read((data,_)=>
-        LichLamViec.layCaKhungGioVaTrangThai(data,doctor,day,day),"QTV");
+    public QuyTacVaCa xemCaVaKhungGioTheoNgay(string doctor,DateOnly day) => context.Read((data,_)=>
+        new QuyTacVaCa(new DataTable(),new LichLamViec(data).layCaKhungGioVaTrangThai(new BacSi {maBacSi=doctor}, day).Table,"Chưa thiết lập ca trong ngày."),"QTV");
 
-    public SchedulePreview deXuatTaoLich(ScheduleRequest request) => context.Read((data,scope)=>
+    public PhuongAnLich deXuatTaoLich(DuLieuLapLich request) => context.Read((data,scope)=>
     {
         if (request.Mode is not (ScheduleMode.Recurring or ScheduleMode.Supplement)) throw new InvalidOperationException("Chọn hình thức tạo lịch.");
-        var prior=LichLamViec.timKetQuaYeuCau(data,scope.AccountId,request);
-        if (prior!=null) return new SchedulePreview(request,"",$"Đã tạo lịch #{prior}.",prior);
-        var shifts=LichLamViec.lapPhuongAnTheoQuyUoc(request);
-        kiemTraKhoangNgayHuuHanVaGioCa(data,request,shifts);
-        BacSi.kiemTraBacSiVaChuyenKhoaHoatDong(data,request.Doctor);
-        return LichLamViec.kiemTraToanBoPhuongAn(data,request,shifts);
+        var prior=new LichLamViec(data).timKetQuaYeuCau(scope.Account(), request.RequestId.ToString("D"));
+        if (prior!=null)
+        {
+            prior.KiemTraYeuCau(request);
+            return new PhuongAnLich(request,"",$"Đã tạo lịch #{prior.Id}.",prior.Id);
+        }
+        var plan=new LichLamViec(data).lapPhuongAnTheoQuyUoc(new BacSi {maBacSi=request.Doctor}, request);
+        kiemTraKhoangNgayHuuHanVaGioCa(data,request,plan.Additions);
+        if (!new BacSi(data).kiemTraBacSiVaChuyenKhoaHoatDong(new BacSi {maBacSi=request.Doctor})) throw new InvalidOperationException("Bác sĩ hoặc chuyên khoa đã ngừng hoạt động.");
+        new LichLamViec(data).kiemTraToanBoPhuongAn(plan).KiemTra();
+        return plan;
     },"QTV");
 
-    private static void kiemTraKhoangNgayHuuHanVaGioCa(IClinicData data,ScheduleRequest r,List<PlannedShift> shifts)
+    private static void kiemTraKhoangNgayHuuHanVaGioCa(IClinicData data,DuLieuLapLich r,IReadOnlyList<PlannedShift> shifts)
     {
         if (r.Start<DateOnly.FromDateTime(data.UtcNow.AddHours(7)) || shifts.Any(s=>s.Start<=data.UtcNow))
             throw new InvalidOperationException("Khoảng ngày có ca đã bắt đầu.");
         if (shifts.Count==0) throw new InvalidOperationException("Không có ngày khớp thứ đã chọn.");
     }
-    public int xacNhanTaoLich(SchedulePreview preview) => context.Write((data,scope)=>
-        LichLamViec.taoToanBoNeuConHopLe(data,scope.AccountId,preview),"QTV");
+    public int xacNhanTaoLich(PhuongAnLich preview) => context.Write((data,scope)=>
+        new LichLamViec(data).taoToanBoNeuConHopLe(preview, scope.Account(), preview.Request.RequestId.ToString("D")).Id,"QTV");
 
-    public SchedulePreview deXuatDieuChinh(ScheduleRequest request) => context.Read((data,_)=>
+    public PhuongAnLich deXuatDieuChinh(DuLieuLapLich request) => context.Read((data,_)=>
     {
         var plan=request.Mode switch
         {
-            ScheduleMode.ReplaceRule=>LichLamViec.lapPhuongAnDinhKy(data,request),
-            ScheduleMode.Move=>LichLamViec.lapPhuongAnMotNgay(data,request),
-            ScheduleMode.Extend=>LichLamViec.lapPhuongAnGiaHan(data,request),
-            ScheduleMode.Reopen=>LichLamViec.lapPhuongAnMoLai(data,request),
+            ScheduleMode.ReplaceRule=>new LichLamViec(data).lapPhuongAnDinhKy(new QuyTacLich {maQuyTac=request.RuleId, maBacSi=request.Doctor}, request.Start, new(request)),
+            ScheduleMode.Move=>new LichLamViec(data).lapPhuongAnMotNgay(new CaTheoNgay {maCaNgay=request.ShiftId, maBacSi=request.Doctor, ngayLamViec=request.Start}, new(request)),
+            ScheduleMode.Extend=>new LichLamViec(data, request.RequestId).lapPhuongAnGiaHan(new QuyTacLich {maQuyTac=request.RuleId, maBacSi=request.Doctor}, request.End),
+            ScheduleMode.Reopen=>new LichLamViec(data).lapPhuongAnMoLai(new(request)),
             _=>throw new InvalidOperationException("Chọn thao tác điều chỉnh.")
         };
-        LichLamViec.kiemTraPhamViTrangThaiVaChongLan(data,request);
-        LichHen.xacDinhLichBiAnhHuong(plan);
-        return plan.Preview();
+        LichLamViec.kiemTraPhamViTrangThaiVaChongLan(plan).KiemTra();
+        plan.CheckHistory(LichHen.xacDinhLichBiAnhHuong(plan));
+        return plan;
     },"QTV");
 
-    public int xacNhanDieuChinh(SchedulePreview preview) => context.Write((data,scope)=>
-        LichLamViec.apDungToanBoNeuConHopLe(data,scope.AccountId,preview),"QTV");
+    public int xacNhanDieuChinh(PhuongAnLich preview) => context.Write((data,scope)=>
+        new LichLamViec(data).apDungToanBoNeuConHopLe(preview, scope.Account()).Id,"QTV");
 
-    public SchedulePreview deNghiDong(ScheduleRequest request) => context.Read((data,_)=>
+    public PhuongAnLich deNghiDong(DuLieuLapLich request) => context.Read((data,_)=>
     {
         if (request.Mode!=ScheduleMode.Close) throw new InvalidOperationException("Chọn phạm vi đóng.");
-        var plan=LichLamViec.kiemTraPhamViThoiDiemVaTrangThai(data,request);
-        LichHen.layLichDangChiemTrongPhamVi(plan);
-        return plan.Preview();
+        var scope=new PhamViDong(request);
+        new LichLamViec(data).kiemTraPhamViThoiDiemVaTrangThai(scope,data.UtcNow).KiemTra();
+        var plan=scope.Plan!;
+        plan.CheckHistory(LichHen.layLichDangChiemTrongPhamVi(scope));
+        return plan;
     },"QTV");
 
-    public int xacNhanDongKhungGio(SchedulePreview preview) => context.Write((data,scope)=>
-        LichLamViec.dongToanBoNeuConHopLeVaGhiNhanCaChinhRieng(data,scope.AccountId,preview),"QTV");
+    public int xacNhanDongKhungGio(PhuongAnLich preview) => context.Write((data,scope)=>
+        new LichLamViec(data).dongToanBoNeuConHopLeVaGhiNhanCaChinhRieng(new(preview), scope.Account()).Id,"QTV");
 }

@@ -24,7 +24,7 @@ public class AccountTests
         Assert.Throws<InvalidOperationException>(()=>c.xacNhanCapTaiKhoan(issue,secret));
         var other=TestContext.Login(issue.Login);
         var second=c.xemVaiTroTaiKhoan(id);
-        async Task<bool> Demote(ClinicContext ctx,ManagedAccount user)
+        async Task<bool> Demote(ClinicContext ctx,ThongTinQuanLyTaiKhoan user)
         {
             try { await Task.Run(()=>new DieuKhienTaiKhoan(ctx).xacNhanPhanQuyen(new(user,user with {Role="NV"}))); return true; }
             catch(InvalidOperationException) {return false;}

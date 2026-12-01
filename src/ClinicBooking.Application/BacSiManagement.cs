@@ -6,22 +6,19 @@ public sealed partial class DieuKhienBacSi(ClinicContext context)
 {
     private static void kiemTraThongTinBatBuocVaHopLe(CatalogEntry e) => CatalogRules.Validate(e);
     
-    public CatalogEntry xemBacSiCanSua(string id) => context.Read((d,_)=>BacSi.layThongTinHoSoHienTai(d,id),"QTV");
+    public CatalogEntry xemBacSiCanSua(string id) => context.Read((d,_)=>new BacSi(d).layThongTinHoSoHienTai(new BacSi {maBacSi=id}).Entry(),"QTV");
     public CatalogProposal deXuatThemBacSi(CatalogEntry e) => context.Read((d,_)=>CatalogReview.AddBacSi(d,e),"QTV");
-    public CatalogProposal deXuatCapNhatBacSi(CatalogEntry e) => context.Read((d,_)=>CatalogReview.EditBacSi(d,e),"QTV");
+    public CatalogProposal deXuatCapNhatBacSi(CatalogEntry e,CatalogEntry? original=null) => context.Read((d,_)=>CatalogRules.ReviewDoctor(d,e,original),"QTV");
     public void xacNhanThemBacSi(CatalogProposal preview) => context.Write((d,s)=>
     {
         CatalogReview.AddBacSi(d,preview.Entry);
-        BacSi.taoHoSoBacSi(d,preview.Entry);
+        new BacSi(d).taoHoSoBacSi(preview.Entry.Id, preview.Entry.Name, new ChuyenKhoa {maChuyenKhoa=preview.Entry.Specialty}, preview.Entry.Text).KiemTra();
         Audit.Save(d,s.AccountId,"THEM","BacSi",preview.Entry.Id,preview.Entry.Name);
         return true;
     },"QTV");
     public void xacNhanCapNhatBacSi(CatalogProposal preview) => context.Write((d,s)=>
     {
-        var current=CatalogReview.EditBacSi(d,preview.Entry);
-        if (current.Snapshot!=preview.Snapshot) throw new InvalidOperationException("Dữ liệu vừa thay đổi. Vui lòng tải lại.");
-        BacSi.capNhatVaNgungSinhCaNeuNgungHoatDong(d,preview.Entry);
-        Audit.Save(d,s.AccountId,"CAPNHAT","BacSi",preview.Entry.Id,System.Text.Json.JsonSerializer.Serialize(preview));
+        new BacSi(d).capNhatVaNgungSinhCaNeuNgungHoatDong(new BacSi {maBacSi=preview.Entry.Id}, new(preview), s.Account()).KiemTra();
         return true;
     },"QTV");
 
@@ -30,19 +27,9 @@ public sealed partial class DieuKhienBacSi(ClinicContext context)
         internal static CatalogProposal AddBacSi(IClinicData d,CatalogEntry e)
         {
             kiemTraThongTinBatBuocVaHopLe(e);
-            if (!BacSi.kiemTraMaBacSiDuyNhat(d,e.Id)) throw new InvalidOperationException("Mã bác sĩ đã tồn tại.");
-            if (!ChuyenKhoa.kiemTraChuyenKhoaHoatDong(d,e.Specialty)) throw new InvalidOperationException("Chuyên khoa không hoạt động.");
+            if (!new BacSi(d).kiemTraMaBacSiDuyNhat(e.Id)) throw new InvalidOperationException("Mã bác sĩ đã tồn tại.");
+            if (!new ChuyenKhoa(d).kiemTraChuyenKhoaHoatDong(new ChuyenKhoa {maChuyenKhoa=e.Specialty})) throw new InvalidOperationException("Chuyên khoa không hoạt động.");
             return new(e with {Active=true},"",true);
-        }
-        internal static CatalogProposal EditBacSi(IClinicData d,CatalogEntry e)
-        {
-            var old=BacSi.layThongTinHoSoHienTai(d,e.Id);
-            BacSi.kiemTraThongTinVaChuyenKhoa(d,e);
-            var schedules=BacSi.xacDinhQuyTacVaCaTheoNgayLienQuan(d,e.Id);
-            
-            var visits=LichHen.xacDinhLichBiAnhHuongBoiBacSi(d,e.Id);
-            CatalogRules.Check(old,e,visits,d.UtcNow);
-            return new(e,CatalogRules.Stamp(old,schedules,visits),false);
         }
     }
 }

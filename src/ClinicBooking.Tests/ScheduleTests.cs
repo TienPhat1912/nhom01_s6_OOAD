@@ -13,8 +13,10 @@ public class ScheduleTests
         var controller=new DieuKhienLichLamViec(TestContext.Login("admin"));
         var day=DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7)).AddDays(20);
         int mask=1<<(((int)day.DayOfWeek+6)%7);
-        var request=new ScheduleRequest("BS-DEMO-B",ScheduleMode.Recurring,day,day.AddDays(7),"SANG",mask,0,0,null,"",Guid.NewGuid());
+        var request=new DuLieuLapLich("BS-DEMO-B",ScheduleMode.Recurring,day,day.AddDays(7),"SANG",mask,0,0,null,"",Guid.NewGuid());
         var proposal=controller.deXuatTaoLich(request);
+        Assert.Throws<InvalidOperationException>(()=>controller.xacNhanDongKhungGio(proposal));
+        Assert.Throws<InvalidOperationException>(()=>controller.xacNhanDieuChinh(proposal));
         Assert.Empty(controller.xemLichLamViec(request.Doctor,day,day.AddDays(7)).Slots.AsEnumerable());
         var rule=controller.xacNhanTaoLich(proposal);
         Assert.Equal(rule,controller.xacNhanTaoLich(proposal));
@@ -23,6 +25,11 @@ public class ScheduleTests
         Assert.Equal(24,rows.Rows.Count);
         var close=request with {Mode=ScheduleMode.Close,ShiftId=rows.Rows[0].Field<int>("MaCaNgay"),
             SlotId=rows.Rows[0].Field<int>("MaKhungGio"),Reason="Họp",RequestId=Guid.NewGuid()};
+        var original=TestContext.Login("admin").Read((data,scope)=>new LichLamViec(data)
+            .timKetQuaYeuCau(scope.Account(),request.RequestId.ToString("D")));
+        Assert.Equal(rule,original!.MaQuyTac);
+        Assert.All(original.CacCa,c=>Assert.Equal(12,c.Khung.Count));
+        Assert.NotEmpty(original.CacCa);
         var stale=controller.deNghiDong(close);
         controller.xacNhanDongKhungGio(controller.deNghiDong(close with {RequestId=Guid.NewGuid()}));
         Assert.Throws<InvalidOperationException>(()=>controller.xacNhanDongKhungGio(stale));
@@ -50,7 +57,7 @@ public class ScheduleTests
     {
         var controller=new DieuKhienLichLamViec(TestContext.Login("admin"));
         var day=DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7)).AddDays(40);
-        var create=new ScheduleRequest("BS-DEMO-A",ScheduleMode.Supplement,day,day,"SANG",0,0,0,null,"",Guid.NewGuid());
+        var create=new DuLieuLapLich("BS-DEMO-A",ScheduleMode.Supplement,day,day,"SANG",0,0,0,null,"",Guid.NewGuid());
         var shift=controller.xacNhanTaoLich(controller.deXuatTaoLich(create));
         var row=controller.xemCaVaKhungGioTheoNgay(create.Doctor,day).Slots.Rows[0];
         var close=create with {Mode=ScheduleMode.Close,ShiftId=shift,RequestId=Guid.NewGuid(),Reason="Bảo trì"};

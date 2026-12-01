@@ -7,8 +7,8 @@ namespace ClinicBooking.Domain;
 
 public sealed class ScheduleEngine
 {
-    private readonly ScheduleRequest request;
-    private readonly ScheduleView view;
+    private readonly DuLieuLapLich request;
+    private readonly QuyTacVaCa view;
     private readonly List<PlannedShift> additions=[];
     private readonly List<int> removals=[];
     private readonly List<int> relink=[];
@@ -16,21 +16,23 @@ public sealed class ScheduleEngine
     private readonly List<string> preserved=[];
     private readonly List<MauLapTuan> patterns=[];
     private readonly QuyTacLich? oldRule;
+    private readonly List<DataRow> sourceRule=[];
     private readonly DateOnly rangeStart;
     private readonly DateOnly rangeEnd;
     private PlannedShift? movement;
     private readonly IClinicData data;
 
-    private ScheduleEngine(IClinicData data,ScheduleRequest request)
+    private ScheduleEngine(IClinicData data,DuLieuLapLich request)
     {
         this.request=request;
         this.data=data;
         if (string.IsNullOrWhiteSpace(request.Doctor)) throw new InvalidOperationException("Cần chọn bác sĩ.");
         rangeStart=request.Start; rangeEnd=request.End;
-        var rules=data.Query("ScheduleRules",("doctor",request.Doctor));
         if (request.Mode is ScheduleMode.ReplaceRule or ScheduleMode.Extend)
         {
+            var rules=data.Query("ScheduleRules",("doctor",request.Doctor));
             var matches=rules.AsEnumerable().Where(r=>r.Field<int>("MaQuyTac")==request.RuleId).ToList();
+            sourceRule.AddRange(matches);
             var rule=matches.FirstOrDefault() ?? throw new InvalidOperationException("Không tìm thấy quy tắc của bác sĩ.");
             oldRule=new QuyTacLich {maQuyTac=request.RuleId,tuNgay=DateOnly.FromDateTime(rule.Field<DateTime>("TuNgay")),
                 denNgay=DateOnly.FromDateTime(rule.Field<DateTime>("DenNgay")),dangApDung=rule.Field<bool>("DangApDung")};
@@ -49,10 +51,10 @@ public sealed class ScheduleEngine
         if (request.Mode is ScheduleMode.Close or ScheduleMode.Reopen or ScheduleMode.Move or ScheduleMode.Supplement)
             rangeEnd=rangeStart;
         if (rangeEnd<rangeStart) throw new InvalidOperationException("Ngày kết thúc không hợp lệ.");
-        view=LichLamViec.layQuyTacVaCaTheoNgay(data,request.Doctor,rangeStart,rangeEnd);
+        view=new LichLamViec(data).layQuyTacVaCaTheoNgay(new BacSi {maBacSi=request.Doctor}, rangeStart, rangeEnd);
     }
 
-    public static List<PlannedShift> Expand(ScheduleRequest r)
+    public static List<PlannedShift> Expand(DuLieuLapLich r)
     {
         var last=r.Mode==ScheduleMode.Supplement?r.Start:r.End;
         if (last<r.Start || r.Shift is not ("SANG" or "CHIEU")) throw new InvalidOperationException("Khoảng ngày hoặc mã ca không hợp lệ.");
@@ -75,14 +77,14 @@ public sealed class ScheduleEngine
         return new(day,code,start,start.AddHours(4));
     }
 
-    public static ScheduleEngine Create(IClinicData data,ScheduleRequest request,List<PlannedShift> shifts)
+    public static ScheduleEngine Create(IClinicData data,DuLieuLapLich request,List<PlannedShift> shifts)
     {
         var plan=new ScheduleEngine(data,request);
         plan.Populate(shifts);
         return plan;
     }
 
-    public static ScheduleEngine Adjust(IClinicData data,ScheduleRequest r)
+    public static ScheduleEngine Adjust(IClinicData data,DuLieuLapLich r,DateTime? at=null)
     {
         var plan=new ScheduleEngine(data,r);
         switch (r.Mode)
@@ -105,7 +107,7 @@ public sealed class ScheduleEngine
             case ScheduleMode.Move:
             case ScheduleMode.Reopen:
             case ScheduleMode.Close:
-                plan.SelectTarget();
+                plan.SelectTarget(at ?? data.UtcNow);
                 break;
             default: throw new InvalidOperationException("Thao tác lịch không phù hợp.");
         }
@@ -142,8 +144,6 @@ public sealed class ScheduleEngine
             if (same!=null)
                 throw new InvalidOperationException(same.Field<bool>("CaMo")?$"Trùng ca {shift.Shift} ngày {shift.Day:dd/MM}.":"Ca đã đóng. Dùng chức năng mở lại.");
             if (shift.Start<=data.UtcNow) throw new InvalidOperationException("Ca dự kiến đã bắt đầu.");
-            if (existing.Any(r=>!replaceable.Contains(r.Field<int>("MaCaNgay")) && r.Field<DateTime>("CaBatDau")<shift.End && shift.Start<r.Field<DateTime>("CaKetThuc")))
-                throw new InvalidOperationException($"Chồng lấn ca ngày {shift.Day:dd/MM}.");
             additions.Add(shift);
         }
         removals.AddRange(replaceable);
@@ -164,21 +164,18 @@ public sealed class ScheduleEngine
         }
     }
 
-    private void SelectTarget()
+    private void SelectTarget(DateTime at)
     {
         targets.AddRange(view.Slots.AsEnumerable().Where(r=>r.Field<int>("MaCaNgay")==request.ShiftId &&
             (request.SlotId==null || r.Field<int>("MaKhungGio")==request.SlotId)));
         if (targets.Count==0) throw new InvalidOperationException("Không tìm thấy ca/khung trong phạm vi.");
         var first=targets[0];
-        if (first.Field<DateTime>("CaBatDau")<=data.UtcNow) throw new InvalidOperationException("Ca đã bắt đầu.");
+        if (first.Field<DateTime>("CaBatDau")<=at) throw new InvalidOperationException("Ca đã bắt đầu.");
         if (request.Mode==ScheduleMode.Move)
         {
             if (request.SlotId!=null) throw new InvalidOperationException("Chọn toàn ca để chuyển ca.");
             movement=Shift(request.Start,request.Shift);
             if (movement.Start==first.Field<DateTime>("CaBatDau")) throw new InvalidOperationException("Phương án không tạo thay đổi.");
-            if (movement.Start<=data.UtcNow || view.Slots.AsEnumerable().Any(r=>r.Field<int>("MaCaNgay")!=request.ShiftId &&
-                (r.Field<string>("MaCa")==request.Shift || r.Field<DateTime>("CaBatDau")<movement.End && movement.Start<r.Field<DateTime>("CaKetThuc"))))
-                throw new InvalidOperationException("Ca mới đã bắt đầu hoặc trùng ca.");
             return;
         }
         if (string.IsNullOrWhiteSpace(request.Reason)) throw new InvalidOperationException("Cần nhập lý do đóng hoặc mở lại.");
@@ -192,17 +189,33 @@ public sealed class ScheduleEngine
         }
     }
 
-    public void CheckHistory(DataTable history)
+    internal void ValidateSchedule()
     {
-        if (request.Mode==ScheduleMode.Reopen) return;
-        var ids=targets.Select(r=>r.Field<int>("MaKhungGio")).ToHashSet();
-        var statuses=history.AsEnumerable().Where(r=>ids.Contains(r.Field<int>("MaKhungGio"))).Select(r=>r.Field<string>("TrangThai")).ToHashSet();
-        if (statuses.Contains("Đã tiếp nhận")) throw new InvalidOperationException("Phạm vi có lịch đã tiếp nhận.");
-        if (statuses.Contains("Đã xác nhận")) throw new InvalidOperationException("Cần nhân viên đổi hoặc hủy lịch đã xác nhận trước.");
-        if (request.Mode!=ScheduleMode.Close && statuses.Count>0) throw new InvalidOperationException("Khung giờ có tham chiếu lịch sử.");
+        if (!new BacSi(data).kiemTraBacSiVaChuyenKhoaHoatDong(new BacSi {maBacSi=request.Doctor})) throw new InvalidOperationException("Bác sĩ hoặc chuyên khoa đã ngừng hoạt động.");
+        var retained=view.Slots.AsEnumerable().Where(row=>!removals.Contains(row.Field<int>("MaCaNgay")) &&
+            (movement==null || row.Field<int>("MaCaNgay")!=request.ShiftId)).DistinctBy(row=>row.Field<int>("MaCaNgay")).ToList();
+        foreach (var shift in movement==null ? additions.AsEnumerable() : additions.Append(movement))
+        {
+            if (shift.Start<=data.UtcNow) throw new InvalidOperationException("Ca dự kiến đã bắt đầu.");
+            if (retained.Any(row=>row.Field<DateTime>("CaBatDau")<shift.End && shift.Start<row.Field<DateTime>("CaKetThuc") ||
+                DateOnly.FromDateTime(row.Field<DateTime>("NgayLamViec"))==shift.Day && row.Field<string>("MaCa")==shift.Shift))
+                throw new InvalidOperationException($"Chồng lấn ca ngày {shift.Day:dd/MM}.");
+        }
     }
 
-    public SchedulePreview Preview()
+    internal DataTable AffectedAppointments(bool occupiedOnly)
+    {
+        if (targets.Count==0 || request.Mode==ScheduleMode.Reopen) return new DataTable();
+        var ids=targets.Select(row=>row.Field<int>("MaKhungGio")).ToHashSet();
+        var history=new LichHen(storage:data).layLichHenLienQuan(new BacSi {maBacSi=request.Doctor},rangeStart,rangeEnd).Table;
+        var result=history.Clone();
+        foreach (DataRow row in history.Rows)
+            if (ids.Contains(row.Field<int>("MaKhungGio")) && (!occupiedOnly || row.Field<string>("TrangThai") is "Đã xác nhận" or "Đã tiếp nhận"))
+                result.ImportRow(row);
+        return result;
+    }
+
+    public PhuongAnLich Preview()
     {
         var description=new List<string>();
         description.AddRange(additions.Select(s=>$"Thêm {s.Day:dd/MM/yyyy} · {s.Shift}, 12 khung"));
@@ -212,29 +225,35 @@ public sealed class ScheduleEngine
         if (request.Mode==ScheduleMode.Extend) description.Add($"Gia hạn đến {request.End:dd/MM/yyyy}");
         if (request.Mode is ScheduleMode.Close or ScheduleMode.Reopen or ScheduleMode.Move)
             description.Add($"{request.Mode switch {ScheduleMode.Close=>"Đóng",ScheduleMode.Reopen=>"Mở lại",_=>"Chuyển ca"}} · ca #{request.ShiftId}, {targets.Count} khung · {request.Reason}");
-        var relevantRules=view.Rules.AsEnumerable().Where(r=>r.Field<int>("MaQuyTac")==request.RuleId ||
-            DateOnly.FromDateTime(r.Field<DateTime>("TuNgay"))<=rangeEnd && DateOnly.FromDateTime(r.Field<DateTime>("DenNgay"))>=rangeStart);
+        var relevantRules=view.Rules.AsEnumerable().Where(r=>r.Field<int>("MaQuyTac")!=request.RuleId).Concat(sourceRule);
         var bytes=JsonSerializer.SerializeToUtf8Bytes(new {request, rows=view.Slots.AsEnumerable().Select(r=>r.ItemArray), rules=relevantRules.Select(r=>r.ItemArray),description});
-        return new(request,Convert.ToHexString(SHA256.HashData(bytes)),string.Join(Environment.NewLine,description));
+        return new(request,Convert.ToHexString(SHA256.HashData(bytes)),string.Join(Environment.NewLine,description)) {
+            Additions=additions.ToArray(), Affected=AffectedAppointments(request.Mode==ScheduleMode.Close),
+            Validation=request.Mode==ScheduleMode.Close ? new("Hợp lệ") : KetQuaThaoTac.Validate(ValidateSchedule)
+        };
     }
 
-    public static int Commit(IClinicData data,int account,SchedulePreview preview)
+    internal static KetQuaApDungLich Commit(IClinicData data,int account,PhuongAnLich preview,params ScheduleMode[] allowed)
     {
         var r=preview.Request;
-        var replay=LichLamViec.timKetQuaYeuCau(data,account,r);
-        if (replay.HasValue) return replay.Value;
+        if (!allowed.Contains(r.Mode)) throw new InvalidOperationException("Phương án không thuộc thao tác đang xác nhận.");
+        var replay=new LichLamViec(data).timKetQuaYeuCau(new TaiKhoan {maTaiKhoan=account}, r.RequestId.ToString("D"));
+        if (replay!=null) { replay.KiemTraYeuCau(r); return replay; }
         var plan=r.Mode is ScheduleMode.Recurring or ScheduleMode.Supplement ? Create(data,r,Expand(r)) : Adjust(data,r);
-        if (r.Mode!=ScheduleMode.Close) BacSi.kiemTraBacSiVaChuyenKhoaHoatDong(data,r.Doctor);
-        plan.CheckHistory(LichHen.layLichHenLienQuan(data,r.Doctor,plan.rangeStart,plan.rangeEnd));
-        if (plan.Preview().Stamp!=preview.Stamp) throw new InvalidOperationException("Lịch đã thay đổi. Vui lòng lập lại phương án.");
-        int result=plan.Apply();
-        RequestJournal.Save(data,account,"LICHLAMVIEC","LichLamViec",result,r.RequestId,JsonSerializer.Serialize(r));
+        var current=plan.Preview();
+        if (r.Mode==ScheduleMode.Close) current.CheckHistory(LichHen.layLichDangChiemTrongPhamVi(new(current)));
+        else
+        {
+            LichLamViec.kiemTraPhamViTrangThaiVaChongLan(current).KiemTra();
+            current.CheckHistory(LichHen.xacDinhLichBiAnhHuong(current));
+        }
+        if (current.Stamp!=preview.Stamp) throw new InvalidOperationException("Lịch đã thay đổi. Vui lòng lập lại phương án.");
+        var result=plan.Apply();
+        RequestJournal.Save(data,account,"LICHLAMVIEC","LichLamViec",result.Id,r.RequestId,JsonSerializer.Serialize(result));
         return result;
     }
 
-    public DataTable History() => LichHen.layLichHenLienQuan(data,request.Doctor,rangeStart,rangeEnd);
-
-    private int Apply()
+    private KetQuaApDungLich Apply()
     {
         int? rule=null;
         if (request.Mode==ScheduleMode.Extend)
@@ -259,12 +278,15 @@ public sealed class ScheduleEngine
                 data.Query("AddPattern",("rule",pattern.maQuyTac),("weekday",iso),("shift",code));
             }
         }
+        var modified=relink.ToHashSet();
+        if (request.ShiftId!=0 && request.Mode is ScheduleMode.Close or ScheduleMode.Reopen or ScheduleMode.Move) modified.Add(request.ShiftId);
         int result=rule??request.ShiftId;
         foreach (int id in removals) data.Query("RemoveShift",("shiftId",id));
         foreach (int id in relink) data.Query("RelinkShift",("shiftId",id),("rule",rule));
         foreach (var add in additions)
         {
             int id=data.Query("AddShift",("doctor",request.Doctor),("day",add.Day),("shift",add.Shift),("from",add.Start),("until",add.End),("rule",rule)).Rows[0].Field<int>("MaCaNgay");
+            modified.Add(id);
             if (result==0) result=id;
             var shift=new CaTheoNgay {maCaNgay=id,batDau=add.Start,ketThuc=add.End};
             for (var t=add.Start;t<add.End;t=t.AddMinutes(20))
@@ -291,7 +313,9 @@ public sealed class ScheduleEngine
                 data.Query("SlotState",("slot",slot.maKhungGio),("open",slot.dangMo));
             }
         }
-        return result;
+        var rows=data.Query("ScheduleRows",("doctor",request.Doctor),("start",rangeStart),("end",rangeEnd));
+        var saved=CaVaKhung.Read(rows.AsEnumerable().Where(row=>modified.Contains((int)row["MaCaNgay"])),request.Doctor);
+        return new(result,request,rule,saved,removals.ToArray());
     }
 
     private void SaveRule(QuyTacLich rule) => data.Query("EndRule",("rule",rule.maQuyTac),("end",rule.denNgay),("active",rule.dangApDung));
