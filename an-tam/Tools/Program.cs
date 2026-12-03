@@ -1,7 +1,7 @@
 using AnTam;
 using System.Security.Cryptography;
 
-if (args is not (["init"] or ["test"] or ["remind"]))
+if (args is not (["init"] or ["init-docker"] or ["test"] or ["remind"]))
 {
     Console.Error.WriteLine("Dùng init để tạo demo, test để kiểm thử riêng hoặc remind để xử lý nhắc đến hạn.");
     return 2;
@@ -13,6 +13,7 @@ try
     string name = testing ? "AnTam_Test_" + Guid.NewGuid().ToString("N") : Database.Demo;
     var db = new Database(name);
     db.Initialize();
+    if (args[0] == "init-docker") DockerLogin.Provision();
     var app = new PhongKham(db);
     var password = Environment.GetEnvironmentVariable("ANTAM_DEMO_PASSWORD") ?? Convert.ToHexString(RandomNumberGenerator.GetBytes(12));
     bool seeded = app.TaoDuLieuDemo(password);

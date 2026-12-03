@@ -4,6 +4,27 @@ Mở `AnTam.sln` bằng Visual Studio trên Windows. Ứng dụng sử dụng Wi
 
 ## Chạy demo
 
+### SQL Server trong Docker
+
+Mở Docker Desktop ở chế độ Linux containers. Từ thư mục `demos`, chạy bằng PowerShell.
+
+```powershell
+.\an-tam\Start-AnTam.ps1 -Docker -PrepareOnly
+.\an-tam\Start-AnTam.ps1 -Docker -ShowDemoPassword
+.\an-tam\Start-AnTam.ps1 -Docker
+```
+
+Compose dùng project `antam-demo`, cổng `127.0.0.1:14332` và volume `antam-demo_sql-data`. Script sinh mật khẩu SQL trong `an-tam/.env` ở lần đầu. Giữ tệp này cùng volume để kết nối lại. WinForms kết nối bằng login `antam_app` có quyền đọc và ghi trong `AnTam_Demo`. Mật khẩu của bốn tài khoản đăng nhập WinForms được lưu riêng cho chế độ Docker.
+
+Xem trạng thái và dừng dịch vụ bằng các lệnh sau. Khi cần mở lại ứng dụng, chạy `Start-AnTam.ps1 -Docker`. [Cấu hình Compose](compose.yaml)
+
+```powershell
+docker compose -f .\an-tam\compose.yaml ps
+docker compose -f .\an-tam\compose.yaml stop
+```
+
+### SQL Server Express trên Windows
+
 Tại thư mục `demos`, chạy bằng PowerShell.
 
 ```powershell
