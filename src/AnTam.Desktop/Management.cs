@@ -127,20 +127,41 @@ public sealed partial class MainWindow
     async Task Profile()
     {
         var actor = session!; var user = (await Task.Run(() => app.DanhBa(actor, true))).Single();
-        View("Hồ sơ cá nhân"); content.Controls.Add(LabelOf(user.Ten, 16, true)); content.Controls.Add(LabelOf($"{user.Login} · {Role(user.VaiTro)}"));
-        content.Controls.Add(LabelOf("Email · " + user.Email)); content.Controls.Add(LabelOf("Điện thoại · " + user.DienThoai));
-        Action(content, "Sửa thông tin", "btnSua", () => AccountEdit(user, true, false), true);
-        Action(content, "Đổi mật khẩu", "btnDoiMatKhau", () =>
+        View("Hồ sơ cá nhân", "navHoSo");
+        var profile = ScreenCard(user.Ten, accent: true);
+        var role = LabelOf($"{user.Login} · {Role(user.VaiTro)}");
+        role.ForeColor = Muted;
+        profile.Controls.Add(role);
+        var contact = new TableLayoutPanel { AutoSize = true, ColumnCount = 2, BackColor = Mist, Padding = new Padding(10, 5, 12, 7) };
+        contact.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 108));
+        contact.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        contact.Controls.Add(LabelOf("Email", 10, true), 0, 0);
+        contact.Controls.Add(LabelOf(user.Email.Length == 0 ? "Chưa cập nhật" : user.Email), 1, 0);
+        contact.Controls.Add(LabelOf("Điện thoại", 10, true), 0, 1);
+        contact.Controls.Add(LabelOf(user.DienThoai.Length == 0 ? "Chưa cập nhật" : user.DienThoai), 1, 1);
+        profile.Controls.Add(contact);
+        var actions = FormActions(profile);
+        Action(actions, "Sửa thông tin", "btnSua", () => AccountEdit(user, true, false), true);
+        Action(actions, "Đổi mật khẩu", "btnDoiMatKhau", () =>
         {
-            View("Đổi mật khẩu"); var old = Input("txtMatKhauHienTai", "", true); var next = Input("txtMatKhauMoi", "Ít nhất 8 ký tự", true); var repeat = Input("txtNhapLai", "", true);
-            Field(content, "Mật khẩu hiện tại", old); Field(content, "Mật khẩu mới", next); Field(content, "Nhập lại", repeat);
-            Action(content, "Lưu mật khẩu", "btnLuu", async () =>
+            View("Đổi mật khẩu", "navHoSo");
+            var fields = ScreenCard("Thông tin xác thực", accent: true);
+            var old = Input("txtMatKhauHienTai", "", true); var next = Input("txtMatKhauMoi", "Ít nhất 8 ký tự", true); var repeat = Input("txtNhapLai", "", true);
+            Field(fields, "Mật khẩu hiện tại", old); Field(fields, "Mật khẩu mới", next); Field(fields, "Nhập lại", repeat);
+            var show = new CheckBox { Text = "Hiện mật khẩu", AutoSize = true };
+            show.CheckedChanged += (_, _) => old.UseSystemPasswordChar = next.UseSystemPasswordChar = repeat.UseSystemPasswordChar = !show.Checked;
+            fields.Controls.Add(show);
+            var buttons = FormActions(fields);
+            AcceptButton = Action(buttons, "Lưu mật khẩu", "btnLuu", async () =>
             {
                 string o = old.Text, n = next.Text; if (n != repeat.Text) throw new NghiepVuException("Hai mật khẩu chưa khớp.");
                 await Task.Run(() => app.DoiMatKhau(actor, o, n)); await Profile(); status.Text = "Đã đổi mật khẩu.";
             }, true);
-            Action(content, "Quay lại", "btnQuayLai", Profile); return Task.CompletedTask;
+            Action(buttons, "Quay lại", "btnQuayLai", Profile);
+            WorkspaceCards(fields);
+            return Task.CompletedTask;
         });
+        WorkspaceCards(profile);
     }
     async Task AccountEdit(ThongTinTaiKhoan? before, bool personal, bool permission)
     {

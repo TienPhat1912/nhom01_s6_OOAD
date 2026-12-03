@@ -94,6 +94,18 @@ public sealed partial class MainWindow
         filters.Controls.Add(filter, 1, 1);
         card.Controls.Add(filters, 0, 1);
 
+        var grid = DataTable(gridName, title, headers);
+        card.Controls.Add(grid, 0, 2);
+        var count = ManagementCaption("");
+        count.ForeColor = Muted;
+        card.Controls.Add(count, 0, 3);
+
+        ManagementWorkspace(card, detail, 375);
+        return (grid, search, filter, count);
+    }
+
+    static DataGridView DataTable(string gridName, string title, params string[] headers)
+    {
         var grid = new DataGridView
         {
             Name = gridName, AccessibleName = title, Dock = DockStyle.Fill, ReadOnly = true,
@@ -133,13 +145,7 @@ public sealed partial class MainWindow
                 },
                 SortMode = DataGridViewColumnSortMode.NotSortable
             });
-        card.Controls.Add(grid, 0, 2);
-        var count = ManagementCaption("");
-        count.ForeColor = Muted;
-        card.Controls.Add(count, 0, 3);
-
-        ManagementWorkspace(card, detail, 375);
-        return (grid, search, filter, count);
+        return grid;
     }
 
     static TableLayoutPanel ManagementDetail(out Label title, out Label metadata, out FlowLayoutPanel actions)
