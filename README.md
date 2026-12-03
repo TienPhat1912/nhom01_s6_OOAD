@@ -45,6 +45,4 @@ Lệnh chạy bộ kiểm thử SQL và kiểm thử giao diện được ghi tr
 
 ## Tài liệu đồ án
 
-- [Hướng dẫn cài đặt (Word)](S6_Nhom01/ChuongTrinh/S6_Nhom01_HD_CaiDat.docx)
-- [Kịch bản tạo cơ sở dữ liệu (SQL Server)](S6_Nhom01/ChuongTrinh/Database/S6_Nhom01_DB.sql)
 - [Chương 7 – Triển khai và kiểm thử](docs/chuong-7-trien-khai-va-kiem-thu.md)
