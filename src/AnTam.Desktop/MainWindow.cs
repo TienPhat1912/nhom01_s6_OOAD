@@ -40,13 +40,15 @@ public sealed partial class MainWindow : Form
         var col = Stack(); col.Margin = new Padding(0, 0, 10, 4);
         col.Controls.Add(LabelOf(label, 10, true)); col.Controls.Add(input); host.Controls.Add(col);
     }
-    void View(string title)
+    void View(string title, string? section = null)
     {
         AcceptButton = null; status.Text = ""; page.AutoScrollPosition = Point.Empty;
         foreach (Control old in page.Controls.Cast<Control>().ToArray()) old.Dispose();
-        content = Stack(); page.Controls.Add(content); content.BackColor = Color.White;
+        content = Stack(); page.Controls.Add(content); content.BackColor = section == null ? Color.White : Mist;
         content.Padding = new Padding(18, 12, 18, 16);
         content.Controls.Add(LabelOf(title, 22, true));
+        foreach (var button in nav.Controls.OfType<Button>().Where(button => button.Name.StartsWith("nav")))
+            button.BackColor = button.Name == section ? Color.FromArgb(225, 241, 235) : Color.White;
         if (session == null) content.SizeChanged += (_, _) => AlignPage();
         AlignPage();
     }
@@ -79,6 +81,14 @@ public sealed partial class MainWindow : Form
     Button Action(Control host, string caption, string name, Func<Task> handler, bool primary = false)
     {
         var button = StyleButton(caption, name, primary);
+        if (host == nav)
+        {
+            button.MinimumSize = new Size(166, 40);
+            button.TextAlign = ContentAlignment.MiddleLeft;
+            button.FlatAppearance.BorderSize = 0;
+            button.FlatAppearance.MouseOverBackColor = Color.FromArgb(235, 245, 241);
+            button.Margin = new Padding(3, 3, 0, 3);
+        }
         button.Click += async (_, _) => await Safe(handler);
         host.Controls.Add(button); return button;
     }
