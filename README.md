@@ -44,5 +44,6 @@ Mỗi lần khởi động bằng script, An Tâm bổ sung ca sáng mẫu từ 
 | [AnTam.sln](AnTam.sln) | Solution để mở trong Visual Studio, gồm năm project |
 | [src/AnTam.Desktop](src/AnTam.Desktop) | Điểm khởi chạy và các màn hình WinForms |
 | [src/AnTam.Core](src/AnTam.Core) | Nghiệp vụ, kết nối SQL Server và lược đồ 14 bảng |
+| [src/AnTam.Core/Entities](src/AnTam.Core/Entities) | Mỗi entity nằm trong một tệp C# mang tên của kiểu dữ liệu |
 | [tools/AnTam.Tools](tools/AnTam.Tools) | Khởi tạo database, cấp login Docker và xử lý nhắc lịch |
 | [tests](tests) | Kiểm thử tích hợp SQL Server và kiểm thử qua cửa sổ WinForms |

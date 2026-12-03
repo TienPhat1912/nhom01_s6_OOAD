@@ -63,7 +63,9 @@ public sealed partial class MainWindow
             foreach (Control old in slots.Controls.Cast<Control>().ToArray()) old.Dispose();
             UpdateSelection(null);
             if (doctor.SelectedItem is not BacSi bs) return;
-            var day = DateOf(date); current = await Task.Run(() => app.LichNgay(actor, bs.Ma, day));
+            var day = DateOf(date);
+            var schedule = await Task.Run(() => app.XemLichLamViec(actor, bs.Ma, day, day));
+            current = schedule.CaTheoNgay.SelectMany(shift => shift.KhungGio).ToList();
             hoursTitle.Text = $"Khung giờ · {day:dd/MM}";
             var buttons = new List<(Button Button, KhungGio Slot)>();
             foreach (var group in current.GroupBy(k => GioKham.DiaPhuong(k.BatDau).Hour < 12))

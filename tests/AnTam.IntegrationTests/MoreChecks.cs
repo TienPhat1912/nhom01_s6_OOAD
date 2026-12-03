@@ -22,7 +22,8 @@ internal static class MoreChecks
         var user = new ThongTinTaiKhoan(0, "bstest", "Bác sĩ kiểm thử", "", "", "BS", true, bs.Ma);
         var userId = app.LuuTaiKhoan(admin, null, user, password);
         var doctor = app.DangNhap(user.Login, password);
-        require(app.DanhSachBacSi(doctor, null).Single().Ma == bs.Ma, "Bác sĩ chỉ xem lịch mình");
+        require(doctor.PhamVi.MaBacSi == bs.Ma && app.DanhSachBacSi(doctor, null).Single().Ma == bs.Ma,
+            "Phiên bác sĩ lưu đúng liên kết hồ sơ và chỉ xem lịch mình");
         reject(() => app.LichNgay(doctor, "BS01", date), "Chặn bác sĩ đọc lịch khác");
         var account = app.DanhBa(admin).Single(x => x.Ma == userId);
         app.LuuTaiKhoan(admin, account, account with { VaiTro = "NV", BacSi = null }, null);
@@ -38,6 +39,27 @@ internal static class MoreChecks
         edit = new(rule, date.AddDays(7), date.AddDays(7), periodic.Thu, ["CHIEU"], false); key = Guid.NewGuid();
         preview = app.SuaLichTuan(admin, edit, key); app.SuaLichTuan(admin, edit, key, preview);
         require(GioKham.DiaPhuong(app.LichNgay(admin, bs.Ma, date.AddDays(7))[0].BatDau).Hour == 13, "Sửa định kỳ từ mốc hiệu lực");
+        var splitRules = app.QuyTac(admin, bs.Ma);
+        require(splitRules.Count == 2 && splitRules.Any(item => item.Ma == rule.Ma && item.Den == date.AddDays(6) && item.Mau.EndsWith("/SANG")) &&
+            splitRules.Any(item => item.Ma != rule.Ma && item.Tu == date.AddDays(7) && item.Mau.EndsWith("/CHIEU")),
+            "Đổi định kỳ giữ quy tắc cũ trước mốc và tạo quy tắc mới");
+        var currentRule = splitRules.Single(item => item.Ma != rule.Ma);
+        var later = app.LichNgay(admin, bs.Ma, currentRule.Tu)[0];
+        app.DoiTrangThaiCa(admin, new(later.Ca, later.Ma, false, "Giữ lịch riêng"), Guid.NewGuid(), true);
+        var preserved = app.XemLichLamViec(admin, bs.Ma, currentRule.Tu, currentRule.Tu).CaTheoNgay.Single();
+        edit = new(currentRule, currentRule.Tu, currentRule.Den, periodic.Thu, ["CHIEU"], false);
+        key = Guid.NewGuid();
+        preview = app.SuaLichTuan(admin, edit, key);
+        app.SuaLichTuan(admin, edit, key, preview);
+        var successor = app.QuyTac(admin, bs.Ma).Single(item => item.Tu == currentRule.Tu);
+        edit = edit with { BanCu = successor };
+        key = Guid.NewGuid();
+        preview = app.SuaLichTuan(admin, edit, key);
+        app.SuaLichTuan(admin, edit, key, preview);
+        var afterRuleChanges = app.XemLichLamViec(admin, bs.Ma, currentRule.Tu, currentRule.Tu).CaTheoNgay.Single();
+        require(afterRuleChanges.MaCaNgay == preserved.MaCaNgay && afterRuleChanges.MaQuyTacNguon == currentRule.Ma &&
+            afterRuleChanges.DaChinhRieng && afterRuleChanges.KhungGio.SequenceEqual(preserved.KhungGio),
+            "Sửa quy tắc kế tiếp giữ ca chỉnh riêng với quy tắc nguồn cũ");
         var slot = app.LichNgay(admin, bs.Ma, date)[0];
         key = Guid.NewGuid(); preview = app.SuaGioCa(admin, slot.Ca, new(8, 0), new(10, 0), key);
         app.SuaGioCa(admin, slot.Ca, new(8, 0), new(10, 0), key, preview);

@@ -10,6 +10,7 @@ try
     var password = Convert.ToHexString(RandomNumberGenerator.GetBytes(12));
     app.TaoDuLieuDemo(password);
     void Require(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); Console.WriteLine("PASS " + message); }
+    DesignChecks.Run(Require);
     void Reject(Action action, string message)
     {
         try { action(); } catch (NghiepVuException) { Console.WriteLine("PASS " + message); return; }
@@ -27,6 +28,10 @@ try
     var slots = app.LichNgay(patient, "BS01", date);
     Require(slots.Count == 12 && slots.All(k => k.KetThuc - k.BatDau == TimeSpan.FromMinutes(20)), "12 khung 20 phút");
     var profile = app.BenhNhanDuocChon(patient).Single();
+    Require(profile.MaTaiKhoan == patient.MaTaiKhoan && profile.NgaySinh == new DateOnly(1995, 5, 10)
+        && patient.PhamVi.MaTaiKhoan == profile.MaTaiKhoan && patient.PhamVi.MaBenhNhan == profile.MaBenhNhan
+        && patient.HetHan > patient.BatDau,
+        "Hồ sơ bệnh nhân và phiên đăng nhập có đúng dữ liệu định danh");
     app.DangKy("benhnhan2", password, "Hồ sơ hai", null);
     var other = app.DangNhap("benhnhan2", password);
     var profile2 = app.BenhNhanDuocChon(other).Single();
@@ -49,6 +54,14 @@ try
     Reject(() => app.XuLyLich(staff, id, "HUY", null, null, Guid.NewGuid(), profile.Ma), "Nhân viên hủy phải có lý do");
     app.XuLyLich(patient, id, "HUY", null, null, Guid.NewGuid(), profile.Ma);
     Require(app.HopThu(patient).Count == 3 && app.LichNgay(patient, "BS01", date).All(k => !k.DaDat), "Hủy giải phóng khung và lưu ba thông báo");
+    var details = app.LichHenCuaToi(patient, id: id).Single();
+    Require(details.LichSuThayDoi.Select(ev => ev.DuLieu.Loai).SequenceEqual(new[] { "DAT", "DOI", "HUY" }) &&
+        details.LichSuNhac.Count == 2 && details.NhacLichHienTai == null,
+        "Entity lịch hẹn trả đúng lịch sử thay đổi và các lần nhắc đã ngừng");
+    var cancellation = app.HopThu(patient).Single(item => item.LoaiThongBao == "HUY");
+    Require(app.DocThongBao(patient, cancellation.MaThongBao).MaThayDoi == details.LichSuThayDoi[^1].MaThayDoi,
+        "Thông báo hủy liên kết đúng sự kiện");
+    Reject(() => app.DocThongBao(other, cancellation.MaThongBao), "Chặn đọc chi tiết thông báo của tài khoản khác");
     var results = await Task.WhenAll(new[] { (patient, profile), (other, profile2) }.Select(pair => Task.Run(() =>
     {
         try { app.DatLich(pair.Item1, pair.Item2.Ma, slots[2].Ma, Guid.NewGuid()); return true; }

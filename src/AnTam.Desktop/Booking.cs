@@ -94,7 +94,8 @@ public sealed partial class MainWindow
             foreach (Control old in times.Controls.Cast<Control>().ToArray()) old.Dispose();
             Summarize();
             if (doctor.SelectedItem is not BacSi bs) { info.Text = "Chưa có bác sĩ phù hợp."; return; }
-            info.Text = $"{bs.Ten} · {bs.GioiThieu}";
+            var profile = await Task.Run(() => app.ThongTinBacSi(actor, bs.Ma));
+            info.Text = $"{profile.Ten} · {profile.GioiThieu}";
             var date = DateOf(day);
             var slots = await Task.Run(() => app.LichNgay(actor, bs.Ma, date));
             var available = slots.Where(k => k.CaMo && k.DangMo && (!k.DaDat || k.Ma == moving?.Khung) && k.BatDau > DateTime.UtcNow);
@@ -130,14 +131,13 @@ public sealed partial class MainWindow
         {
             string? key = (specialty.SelectedItem as ChuyenKhoa)?.Ma;
             var term = searchDoctor.Text.Trim();
-            var doctors = key == null ? [] : await Task.Run(() => app.DanhSachBacSi(actor, key));
-            doctor.DataSource = doctors.Where(x => (x.Ma + " " + x.Ten).Contains(term, StringComparison.CurrentCultureIgnoreCase)).ToList();
+            doctor.DataSource = key == null ? new List<BacSi>() : await Task.Run(() => app.DanhSachBacSi(actor, key, term));
             await LoadSlots();
         }
         async Task Search()
         {
             var term = searchKhoa.Text.Trim(); var old = (specialty.SelectedItem as ChuyenKhoa)?.Ma;
-            var rows = (await Task.Run(() => app.Khoa(actor))).Where(x => (x.Ma + " " + x.Ten).Contains(term, StringComparison.CurrentCultureIgnoreCase)).ToList();
+            var rows = await Task.Run(() => app.Khoa(actor, term));
             specialty.DataSource = rows; if (rows.Find(x => x.Ma == old) is { } current) specialty.SelectedItem = current;
             await LoadDoctors();
         }
@@ -281,16 +281,20 @@ public sealed partial class MainWindow
         inbox.Controls.Add(results);
         var message = LabelOf("");
         pane.Controls.Add(message);
-        int? appointment = null;
-        var open = Action(pane, "Xem lịch liên quan", "btnLichLienQuan",
-            () => appointment is int id ? Appointments(id) : Task.CompletedTask, true);
+        int? notification = null;
+        var open = Action(pane, "Xem lịch liên quan", "btnLichLienQuan", async () =>
+        {
+            if (notification is not int id) return;
+            var item = await Task.Run(() => app.DocThongBao(actor, id));
+            await Appointments(item.MaLichHen);
+        }, true);
         void SelectMessage()
         {
             var row = results.CurrentRow;
-            appointment = row?.Tag as int?;
+            notification = row?.Cells[1].Tag as int?;
             message.Text = row == null ? "Chọn một thông báo để xem nội dung."
                 : $"{row.Cells[0].Value}\n{row.Cells[1].Value}";
-            open.Enabled = appointment.HasValue;
+            open.Enabled = notification.HasValue;
         }
         async Task LoadMessages()
         {
@@ -302,6 +306,7 @@ public sealed partial class MainWindow
             {
                 int index = results.Rows.Add(GioKham.DiaPhuong(item.Tao).ToString("dd/MM HH:mm"), item.NoiDung);
                 results.Rows[index].Tag = item.Lich;
+                results.Rows[index].Cells[1].Tag = item.MaThongBao;
             }
             if (results.Rows.Count > 0) results.CurrentCell = results.Rows[0].Cells[0];
             SelectMessage();
