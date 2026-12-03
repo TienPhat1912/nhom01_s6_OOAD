@@ -14,8 +14,8 @@ try
     if (args[0] == "init-docker") DockerLogin.Provision();
     var app = new PhongKham(db);
     var password = Environment.GetEnvironmentVariable("ANTAM_DEMO_PASSWORD") ?? Convert.ToHexString(RandomNumberGenerator.GetBytes(12));
-    bool seeded = app.TaoDuLieuDemo(password);
-    Console.WriteLine(seeded ? $"Đã tạo {Database.Demo}. Tài khoản quantri, benhnhan, nhanvien, bacsi. Mật khẩu demo: {password}" : $"{Database.Demo} đã sẵn sàng. Giữ dữ liệu hiện có.");
+    bool seeded = app.TaoDuLieuDemo(password, capNhatLichMau: true);
+    Console.WriteLine(seeded ? $"Đã tạo {Database.Demo}. Tài khoản quantri, benhnhan, nhanvien, bacsi. Mật khẩu demo: {password}" : $"{Database.Demo} đã sẵn sàng.");
     return 0;
 }
 catch (Exception ex) { Console.Error.WriteLine(ex.Message); return 1; }

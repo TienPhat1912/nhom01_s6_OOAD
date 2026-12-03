@@ -18,6 +18,8 @@ Lệnh đầu chờ SQL Server sẵn sàng tại `127.0.0.1,14332`, tạo databa
 
 ## Tài khoản và luồng chạy thử
 
+Mỗi lần khởi động bằng script, An Tâm bổ sung ca sáng mẫu từ 07:00 đến 11:00 cho hai bác sĩ mẫu trong ba ngày sau ngày chạy theo giờ Việt Nam. Nếu một bác sĩ đã có ca trong ngày đó, script giữ lịch ngày hiện có. Mỗi ca sáng có 12 khung, mỗi khung 20 phút.
+
 | Tên đăng nhập | Vai trò | Thao tác có thể thử |
 | --- | --- | --- |
 | `quantri` | Quản trị viên | Tạo ca làm việc cho bác sĩ |
@@ -25,7 +27,7 @@ Lệnh đầu chờ SQL Server sẵn sàng tại `127.0.0.1,14332`, tạo databa
 | `nhanvien` | Nhân viên | Đặt lịch hộ hoặc tiếp nhận bệnh nhân |
 | `bacsi` | Bác sĩ | Xem ca làm việc và lịch hẹn của mình |
 
-1. Đăng nhập bằng `quantri`. Trong **Lịch làm việc**, chọn bác sĩ **Trần Minh An** và ngày mai. Bấm **Tạo ca làm việc**, chọn ca sáng, bấm **Xem trước và tạo ca** rồi xác nhận.
+1. Đăng nhập bằng `quantri`. Trong **Lịch làm việc**, chọn bác sĩ **Trần Minh An** và ngày mai để xem ca sáng mẫu. Để thử tạo ca mới, chọn một ngày chưa có lịch hoặc chọn ca chiều nếu ngày đã chọn chưa có ca chiều.
 2. Đăng xuất và đăng nhập bằng `benhnhan`. Trong **Đặt lịch khám**, chọn cùng bác sĩ và ngày, bấm một giờ còn trống rồi xác nhận. Màn hình kết quả hiển thị mã lịch.
 3. Đăng xuất và đăng nhập lại bằng `benhnhan`. Mở **Lịch hẹn** để kiểm tra đúng mã lịch và giờ vừa đặt.
 

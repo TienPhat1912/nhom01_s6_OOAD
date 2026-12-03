@@ -59,6 +59,26 @@ try
     ReceptionChecks.Run(name, app, staff, patient, Require, Reject);
     db.Initialize();
     Require(!app.TaoDuLieuDemo(password), "Khởi tạo lại bảo toàn dữ liệu");
+
+    var keptSlot = new PhamViCa(slots[4].Ca, slots[4].Ma, false, "Đã đóng trước khi bổ sung lịch mẫu");
+    app.DoiTrangThaiCa(admin, keptSlot, Guid.NewGuid(), true);
+    var existing = app.LichNgay(admin, "BS01", date);
+    Require(!app.TaoDuLieuDemo(password, capNhatLichMau: true) &&
+        existing.SequenceEqual(app.LichNgay(admin, "BS01", date)), "Bổ sung lịch mẫu vào database cũ giữ lịch và khung đã đóng");
+
+    var demoDays = Enumerable.Range(0, 3)
+        .SelectMany(offset => new[] { "BS01", "BS02" }.Select(doctor => (Doctor: doctor, Day: date.AddDays(offset))))
+        .ToArray();
+    var demoSlots = demoDays.Select(day => app.LichNgay(admin, day.Doctor, day.Day)).ToArray();
+    Require(demoSlots.All(day => day.Count == 12 && day.Select(slot => slot.Ca).Distinct().Count() == 1 &&
+        GioKham.DiaPhuong(day[0].BatDau).Hour == 7 && GioKham.DiaPhuong(day[^1].KetThuc).Hour == 11 &&
+        day.All(slot => slot.KetThuc - slot.BatDau == TimeSpan.FromMinutes(20))) &&
+        app.LichNgay(admin, "BS01", date.AddDays(-1)).Count == 0 &&
+        app.LichNgay(admin, "BS01", date.AddDays(3)).Count == 0, "Lịch mẫu chỉ có trong ba ngày tới, 12 khung mỗi bác sĩ mỗi ngày");
+    app.TaoDuLieuDemo(password, capNhatLichMau: true);
+    Require(demoDays.Select((day, index) => demoSlots[index].SequenceEqual(app.LichNgay(admin, day.Doctor, day.Day))).All(kept => kept),
+        "Chạy lại tạo lịch mẫu giữ nguyên mã và trạng thái khung");
+
     Console.WriteLine("Database kiểm thử: " + name);
     return 0;
 }
