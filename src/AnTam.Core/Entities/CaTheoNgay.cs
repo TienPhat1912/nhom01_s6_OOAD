@@ -1,6 +1,7 @@
 namespace AnTam;
 
 public sealed record KhoangGio(DateTime BatDau, DateTime KetThuc);
+public sealed record DuLieuKhung(int? MaKhungGio, KhoangGio GioKhung, bool DangMo);
 
 public sealed record CaTheoNgay(DateOnly Ngay, string Ca, DateTime BatDau, DateTime KetThuc)
 {
@@ -11,29 +12,53 @@ public sealed record CaTheoNgay(DateOnly Ngay, string Ca, DateTime BatDau, DateT
     public bool DangMo { get; init; } = true;
     public bool DaChinhRieng { get; init; }
     public IReadOnlyList<KhungGio> KhungGio { get; init; } = [];
+    internal string MaBacSi { get; init; } = "";
 
-    internal static int taoCa(Store s, string doctor, CaTheoNgay shift, int? rule)
+    internal KetQua<CaTheoNgay> taoCa(Store s, NgayVaCa ngayVaCa, int? maQuyTacNguon)
     {
+        var shift = CaChuan(MaBacSi, ngayVaCa);
         var id = s.Count("INSERT CATHEONGAY OUTPUT INSERTED.MaCaNgay VALUES(@p0,@p1,@p2,@p3,@p4,@p5,1,0)",
-            doctor, rule, shift.Ngay, shift.Ca, shift.BatDau, shift.KetThuc);
-        LichLamViec.TaoKhung(s, id, shift.BatDau, shift.KetThuc);
-        return id;
+            MaBacSi, maQuyTacNguon, shift.Ngay, shift.Ca, shift.BatDau, shift.KetThuc);
+        var slots = new List<KhungGio>();
+        for (var time = shift.BatDau; time.AddMinutes(20) <= shift.KetThuc; time = time.AddMinutes(20))
+        {
+            var end = time.AddMinutes(20);
+            int slot = s.Count("INSERT KHUNGGIO OUTPUT INSERTED.MaKhungGio VALUES(@p0,@p1,@p2,1)", id, time, end);
+            slots.Add(new(slot, id, time, end, true, true, false, MaBacSi));
+        }
+        return KetQua<CaTheoNgay>.Dat(shift with { MaCaNgay = id, MaQuyTacNguon = maQuyTacNguon, KhungGio = slots });
     }
 
-    internal static void apDungThayDoiKhung(Store s, int shift, DateTime start, DateTime end)
+    internal static CaTheoNgay CaChuan(string maBacSi, NgayVaCa ngayVaCa)
     {
-        // Preserve the identifiers of slots that remain at the same time.
-        s.Exec("DELETE KHUNGGIO WHERE MaCaNgay=@p0 AND (BatDau<@p1 OR KetThuc>@p2 OR DATEDIFF_BIG(second,@p1,BatDau)%1200<>0)", shift, start, end);
-        for (var slot = start; slot < end; slot = slot.AddMinutes(20))
-            s.Exec("IF NOT EXISTS(SELECT 1 FROM KHUNGGIO WHERE MaCaNgay=@p0 AND BatDau=@p1) INSERT KHUNGGIO VALUES(@p0,@p1,@p2,1)",
-                shift, slot, slot.AddMinutes(20));
-        s.Exec("UPDATE CATHEONGAY SET BatDau=@p1,KetThuc=@p2 WHERE MaCaNgay=@p0", shift, start, end);
-        ghiNhanChinhRieng(s, shift);
+        var start = GioKham.Utc(ngayVaCa.Ngay, new TimeOnly(ngayVaCa.Ca == "SANG" ? 7 : 13, 0));
+        return new(ngayVaCa.Ngay, ngayVaCa.Ca, start, start.AddHours(4)) { MaBacSi = maBacSi };
     }
 
-    internal static void doiTrangThai(Store s, int shift, bool open) =>
-        s.Exec("UPDATE CATHEONGAY SET DangMo=@p1 WHERE MaCaNgay=@p0", shift, open);
+    internal KetQuaKiemTra apDungThayDoiKhung(Store s, KhoangGio gioMoi, IReadOnlyList<ThayDoiDuKien<DuLieuKhung>> thayDoiKhung)
+    {
+        foreach (var change in thayDoiKhung)
+        {
+            if (change.Truoc?.MaKhungGio is int oldId && change.Sau == null)
+                s.Exec("DELETE KHUNGGIO WHERE MaCaNgay=@p0 AND MaKhungGio=@p1", MaCaNgay, oldId);
+            if (change.Truoc == null && change.Sau is { } newSlot)
+                s.Exec("INSERT KHUNGGIO VALUES(@p0,@p1,@p2,@p3)", MaCaNgay, newSlot.GioKhung.BatDau,
+                    newSlot.GioKhung.KetThuc, newSlot.DangMo);
+        }
+        s.Exec("UPDATE CATHEONGAY SET BatDau=@p1,KetThuc=@p2 WHERE MaCaNgay=@p0", MaCaNgay, gioMoi.BatDau, gioMoi.KetThuc);
+        return ghiNhanChinhRieng(s);
+    }
 
-    internal static void ghiNhanChinhRieng(Store s, int shift) =>
-        s.Exec("UPDATE CATHEONGAY SET DaChinhRieng=1 WHERE MaCaNgay=@p0", shift);
+    internal KetQuaKiemTra doiTrangThai(Store s, bool dangMo)
+    {
+        s.Exec("UPDATE CATHEONGAY SET DangMo=@p1 WHERE MaCaNgay=@p0", MaCaNgay, dangMo);
+        s.Exec("UPDATE KHUNGGIO SET DangMo=@p1 WHERE MaCaNgay=@p0", MaCaNgay, dangMo);
+        return new();
+    }
+
+    internal KetQuaKiemTra ghiNhanChinhRieng(Store s)
+    {
+        s.Exec("UPDATE CATHEONGAY SET DaChinhRieng=1 WHERE MaCaNgay=@p0", MaCaNgay);
+        return new();
+    }
 }

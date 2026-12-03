@@ -70,6 +70,14 @@ internal static class MoreChecks
         app.DoiTrangThaiCa(admin, close, Guid.NewGuid(), true);
         require(!app.LichNgay(patient, bs.Ma, date)[0].DangMo, "Đóng riêng một khung");
         app.DoiTrangThaiCa(admin, close with { Mo = true }, Guid.NewGuid(), true);
+        var wholeShift = close with { MaKhung = null };
+        app.DoiTrangThaiCa(admin, wholeShift, Guid.NewGuid(), true);
+        var closedShift = app.LichNgay(admin, bs.Ma, date).Where(item => item.Ca == slot.Ca).ToArray();
+        require(closedShift.Length == changed.Count && closedShift.All(item => !item.CaMo && !item.DangMo),
+            "Đóng cả ca cập nhật trạng thái của ca và mọi khung");
+        app.DoiTrangThaiCa(admin, wholeShift with { Mo = true }, Guid.NewGuid(), true);
+        var reopenedShift = app.LichNgay(admin, bs.Ma, date).Where(item => item.Ca == slot.Ca).ToArray();
+        require(reopenedShift.SequenceEqual(changed), "Mở lại cả ca giữ mã, thời gian và mở toàn bộ khung");
         var patientId = app.BenhNhanDuocChon(patient).Single().Ma;
         app.DatLich(patient, patientId, slot.Ma, Guid.NewGuid());
         reject(() => app.DoiTrangThaiCa(admin, close, Guid.NewGuid(), true), "Từ chối đóng khung có lịch");

@@ -10,35 +10,36 @@ public sealed partial class PhongKham
     public List<BacSi> DanhSachBacSi(PhienDangNhap session, string? khoa, string? term = null) => db.Run(s =>
     {
         session.KiemTra(s, "BN", "NV", "QTV", "BS");
-        var doctors = BacSi.timBacSiTheoChuyenKhoa(s, khoa, term, session.VaiTro == "BS" ? session.MaTaiKhoan : null);
+        var doctors = BacSi.timBacSiTheoChuyenKhoa(s, khoa, term);
+        if (session.VaiTro == "BS") return doctors.Where(item => item.MaTaiKhoan == session.MaTaiKhoan).ToList();
         return session.VaiTro is "BN" or "NV" ? doctors.Select(item => item with { MaTaiKhoan = null }).ToList() : doctors;
     });
     public BacSi ThongTinBacSi(PhienDangNhap session, string doctor) => db.Run(s =>
     {
         session.KiemTra(s, "BN", "NV");
-        var item = BacSi.layThongTinCongKhai(s, doctor, null)
-            ?? throw new NghiepVuException("Bác sĩ hoặc chuyên khoa không còn hoạt động.");
-        return item with { MaTaiKhoan = null };
+        var item = BacSi.layThongTinCongKhai(s, doctor).LayGiaTri();
+        return new BacSi(item.MaBacSi, item.HoTen, item.TenChuyenKhoa, item.GioiThieu ?? "")
+            { MaChuyenKhoa = item.MaChuyenKhoa, DangHoatDong = true };
     });
     public List<KhungGio> LichNgay(PhienDangNhap session, string doctor, DateOnly date) => db.Run(s =>
     {
         KiemTraPhamViLichLamViec(s, session, doctor);
-        return LichLamViec.layCaKhungGioVaTrangThai(s, doctor, date);
+        return LichLamViec.layCaKhungGioVaTrangThai(s, doctor, date).SelectMany(item => item.KhungGio).ToList();
     });
     public LichLamViec XemLichLamViec(PhienDangNhap session, string doctor, DateOnly from, DateOnly to) => db.Run(s =>
     {
         session.KiemTra(s, "QTV", "BS");
         KiemTraBacSiSoHuuLich(s, session, doctor);
-        if (to < from) throw new NghiepVuException("Ngày kết thúc phải từ ngày bắt đầu.");
-        var schedule = LichLamViec.layQuyTacVaCaTheoNgay(s, doctor, from, to);
-        return session.VaiTro == "BS" ? schedule with { LichSuApDung = [] } : schedule;
+        var schedule = LichLamViec.layQuyTacVaCaTheoNgay(s, doctor, from, to).LayGiaTri();
+        return new LichLamViec(doctor, schedule.QuyTac, schedule.Ca,
+            session.VaiTro == "BS" ? [] : NhatKy.LichSuLichLamViec(s, doctor));
     });
 
     private static void KiemTraPhamViLichLamViec(Store s, PhienDangNhap session, string doctor)
     {
         session.KiemTra(s, "BN", "NV", "QTV", "BS");
         KiemTraBacSiSoHuuLich(s, session, doctor);
-        if (session.VaiTro is "BN" or "NV") BacSi.kiemTraBacSiVaChuyenKhoaHoatDong(s, doctor);
+        if (session.VaiTro is "BN" or "NV") BacSi.kiemTraBacSiVaChuyenKhoaHoatDong(s, doctor).XacNhan();
     }
 
     private static void KiemTraBacSiSoHuuLich(Store s, PhienDangNhap session, string doctor)
@@ -49,11 +50,13 @@ public sealed partial class PhongKham
     public List<CaTheoNgay> XemTruoc(PhienDangNhap session, QuyTacLich choice) => db.Run(s =>
     {
         session.KiemTra(s, "QTV");
-        return LichLamViec.lapPhuongAnTheoQuyUoc(s, choice);
+        if (!choice.DinhKy && choice.DenNgay != choice.TuNgay) throw new NghiepVuException("Ca bổ sung chỉ áp dụng cho một ngày.");
+        return LichLamViec.lapPhuongAnTheoQuyUoc(s, choice.BacSi, YeuCauLapLich.Tu(choice)).LayGiaTri()
+            .ThayDoiCa.Select(item => item.Sau!).ToList();
     });
     public int TaoLich(PhienDangNhap session, QuyTacLich choice, Guid request) => db.Run(s =>
     {
         session.KiemTra(s, "QTV");
-        return LichLamViec.taoToanBoNeuConHopLe(s, choice, session.TaiKhoan.Ma, request);
+        return LichLamViec.TaoLichTuYeuCau(s, choice, session.TaiKhoan.Ma, request);
     }, true);
 }

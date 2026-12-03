@@ -7,11 +7,11 @@ public sealed partial class PhongKham
         bool taoTaiKhoan = s.Count("SELECT COUNT(*) FROM TAIKHOAN") == 0;
         if (taoTaiKhoan)
         {
-            TaiKhoan.taoTaiKhoan(s, "quantri", password, "Quản trị An Tâm", "QTV");
-            TaiKhoan.taoTaiKhoan(s, "nhanvien", password, "Nhân viên tiếp nhận", "NV");
-            var doctor = TaiKhoan.taoTaiKhoan(s, "bacsi", password, "Trần Minh An", "BS");
-            var patient = TaiKhoan.taoTaiKhoan(s, "benhnhan", password, "Nguyễn Minh Anh", "BN");
-            BenhNhan.taoHoSoBenhNhan(s, patient, "Nguyễn Minh Anh", new DateOnly(1995, 5, 10));
+            TaiKhoan.LuuTaiKhoanMoi(s, new("quantri", password, new("Quản trị An Tâm", null, null)), "QTV");
+            TaiKhoan.LuuTaiKhoanMoi(s, new("nhanvien", password, new("Nhân viên tiếp nhận", null, null)), "NV");
+            var doctor = TaiKhoan.LuuTaiKhoanMoi(s, new("bacsi", password, new("Trần Minh An", null, null)), "BS");
+            var patient = TaiKhoan.taoTaiKhoan(s, new("benhnhan", password, new("Nguyễn Minh Anh", null, null))).LayGiaTri();
+            BenhNhan.taoHoSoBenhNhan(s, patient, new("Nguyễn Minh Anh", new DateOnly(1995, 5, 10))).LayGiaTri();
             s.Exec("""
                 INSERT CHUYENKHOA VALUES(N'NOI',N'Nội tổng quát',N'Khám nội tổng quát.',1);
                 INSERT BACSI VALUES(N'BS01',N'NOI',@p0,N'Trần Minh An',N'Bác sĩ Nội tổng quát.',1);
@@ -46,7 +46,7 @@ public sealed partial class PhongKham
                     continue;
 
                 var shift = new QuyTacLich(doctor, date, date, [], ["SANG"], false);
-                LichLamViec.taoToanBoNeuConHopLe(s, shift, admin, Guid.NewGuid());
+                LichLamViec.TaoLichTuYeuCau(s, shift, admin, Guid.NewGuid());
             }
         }
     }

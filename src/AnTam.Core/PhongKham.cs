@@ -3,14 +3,12 @@ namespace AnTam;
 public sealed partial class PhongKham(Database db)
 {
     public PhienDangNhap DangNhap(string login, string password) => db.Run(s =>
-        PhienDangNhap.thietLapPhien(s, TaiKhoan.xacThucVaKiemTraTrangThai(s, login, password)));
+        PhienDangNhap.thietLapPhien(s, TaiKhoan.xacThucVaKiemTraTrangThai(s, login, password).LayGiaTri()).LayGiaTri());
 
     public void DangKy(string login, string password, string name, DateOnly? birth, string? email = null, string? phone = null) => db.Run(s =>
     {
-        if (birth > GioKham.HomNay) throw new NghiepVuException("Ngày sinh vượt quá hôm nay.");
-        TaiKhoan.KiemTraLienHe(name, email, phone);
-        var id = TaiKhoan.taoTaiKhoan(s, login, password, name, "BN", email, phone);
-        return BenhNhan.taoHoSoBenhNhan(s, id, name, birth);
+        var id = TaiKhoan.taoTaiKhoan(s, new(login, password, new(name, email, phone))).LayGiaTri();
+        return BenhNhan.taoHoSoBenhNhan(s, id, new(name, birth)).LayGiaTri();
     }, true);
 
     public List<BenhNhan> BenhNhanDuocChon(PhienDangNhap session, string search = "") => db.Run(s =>

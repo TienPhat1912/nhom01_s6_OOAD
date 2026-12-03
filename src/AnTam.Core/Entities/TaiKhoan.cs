@@ -14,7 +14,7 @@ public sealed record TaiKhoan(int Ma, string Ten, string VaiTro)
     public string? Email { get; init; }
     public string? SoDienThoai { get; init; }
     public bool DangHoatDong { get; init; }
-    public IReadOnlyList<DauVetCapNhat> LichSuQuanTri { get; init; } = [];
+    public IReadOnlyList<ThayDoiQuanTriTaiKhoan> LichSuQuanTri { get; init; } = [];
 
     internal static string Bam(string password)
     {
@@ -30,7 +30,7 @@ public sealed record TaiKhoan(int Ma, string Ten, string VaiTro)
         return CryptographicOperations.FixedTimeEquals(actual, Convert.FromBase64String(parts[3]));
     }
 
-    internal static TaiKhoan xacThucVaKiemTraTrangThai(Store s, string login, string password)
+    internal static KetQua<TaiKhoan> xacThucVaKiemTraTrangThai(Store s, string tenDangNhap, string matKhau)
     {
         var account = s.Read("""
             SELECT MaTaiKhoan,TenHienThi,MaVaiTro,MatKhauBam,DangHoatDong,TenDangNhap,Email,SoDienThoai
@@ -43,37 +43,53 @@ public sealed record TaiKhoan(int Ma, string Ten, string VaiTro)
                 Email = r.IsDBNull(6) ? null : r.GetString(6),
                 SoDienThoai = r.IsDBNull(7) ? null : r.GetString(7)
             },
-            login.Trim().ToLowerInvariant()).SingleOrDefault();
-        if (account == null || !KiemTra(password, account.MatKhauBam)) throw new NghiepVuException("Tên đăng nhập hoặc mật khẩu chưa đúng.");
-        if (!account.DangHoatDong) throw new NghiepVuException("Tài khoản đã ngừng hoạt động.");
-        return account with { MatKhauBam = "", LichSuQuanTri = NhatKy.LichSu(s, "TAIKHOAN", account.Ma.ToString()) };
+            tenDangNhap.Trim().ToLowerInvariant()).SingleOrDefault();
+        if (account == null || !KiemTra(matKhau, account.MatKhauBam))
+            return KetQua<TaiKhoan>.TuChoi("Tên đăng nhập hoặc mật khẩu chưa đúng.");
+        if (!account.DangHoatDong) return KetQua<TaiKhoan>.TuChoi("Tài khoản đã ngừng hoạt động.");
+        return KetQua<TaiKhoan>.Dat(account with { MatKhauBam = "", LichSuQuanTri = NhatKy.LichSuQuanTriTaiKhoan(s, account.Ma) });
     }
 
     internal static bool kiemTraTonTai(Store s, string login) =>
         s.Count("SELECT COUNT(*) FROM TAIKHOAN WHERE TenDangNhap=@p0", login.Trim().ToLowerInvariant()) > 0;
 
-    internal static int taoTaiKhoan(Store s, string login, string password, string name, string role, string? email = null, string? phone = null)
+    internal static KetQua<int> taoTaiKhoan(Store s, DuLieuDangKyTaiKhoan duLieu) =>
+        KetQua<int>.ThucHien(() => LuuTaiKhoanMoi(s, duLieu, "BN"));
+
+    internal static int LuuTaiKhoanMoi(Store s, DuLieuDangKyTaiKhoan duLieu, string vaiTro)
     {
-        login = login.Trim().ToLowerInvariant();
+        string login = duLieu.TenDangNhap.Trim().ToLowerInvariant();
+        var (name, email, phone) = duLieu.ThongTinCaNhan;
         name = name.Trim();
-        if (login.Length is 0 or > 100 || name.Length is 0 or > 120 || password.Length < 8)
+        if (login.Length is 0 or > 100 || name.Length is 0 or > 120 || duLieu.MatKhau.Length < 8)
             throw new NghiepVuException("Nhập tên đăng nhập, họ tên và mật khẩu ít nhất 8 ký tự.");
+        KiemTraLienHe(name, email, phone);
         if (kiemTraTonTai(s, login))
             throw new NghiepVuException("Tên đăng nhập đã được sử dụng.");
         return s.Count("""
             INSERT TAIKHOAN(MaVaiTro,TenDangNhap,MatKhauBam,TenHienThi,Email,SoDienThoai,DangHoatDong)
             OUTPUT INSERTED.MaTaiKhoan VALUES(@p0,@p1,@p2,@p3,@p4,@p5,1)
-            """, role, login, Bam(password), name, email, phone);
+            """, vaiTro, login, Bam(duLieu.MatKhau), name, email, phone);
     }
 
-    internal static PhamViTruyCap xacDinhPhamViTheoVaiTro(Store s, TaiKhoan account, string[] roles)
+    internal static KetQua<PhamViTruyCap> xacDinhPhamViTheoVaiTro(Store s, int nguoiThucHien, string nghiepVu)
     {
-        KiemTraQuyenHienHanh(s, account, roles);
-        int? patient = account.VaiTro == "BN" ? s.Read("SELECT MaBenhNhan FROM BENHNHAN WHERE MaTaiKhoan=@p0",
-            row => (int?)row.GetInt32(0), account.Ma).SingleOrDefault() : null;
-        string? doctor = account.VaiTro == "BS" ? s.Read("SELECT MaBacSi FROM BACSI WHERE MaTaiKhoan=@p0",
-            row => row.GetString(0), account.Ma).SingleOrDefault() : null;
-        return new(account.Ma, account.VaiTro, patient, doctor);
+        var scope = s.Read("""
+            SELECT t.MaTaiKhoan,t.MaVaiTro,n.MaBenhNhan,b.MaBacSi FROM TAIKHOAN t
+            LEFT JOIN BENHNHAN n ON n.MaTaiKhoan=t.MaTaiKhoan AND t.MaVaiTro='BN'
+            LEFT JOIN BACSI b ON b.MaTaiKhoan=t.MaTaiKhoan AND t.MaVaiTro='BS'
+            WHERE t.MaTaiKhoan=@p0 AND t.DangHoatDong=1
+            """, row => new PhamViTruyCap(row.GetInt32(0), row.GetString(1),
+                row.IsDBNull(2) ? null : row.GetInt32(2), row.IsDBNull(3) ? null : row.GetString(3)), nguoiThucHien).SingleOrDefault();
+        bool duQuyen = scope != null && nghiepVu switch
+        {
+            "DANGNHAP" => scope.VaiTro is "BN" or "BS" or "NV" or "QTV",
+            "LICHHEN" => scope.VaiTro is "BN" or "BS" or "NV",
+            "QUANTRI" => scope.VaiTro == "QTV",
+            _ => false
+        };
+        return duQuyen ? KetQua<PhamViTruyCap>.Dat(scope!) :
+            KetQua<PhamViTruyCap>.TuChoi("Phiên hết hạn hoặc tài khoản không có quyền thao tác.");
     }
 
     internal static void KiemTraQuyenHienHanh(Store s, TaiKhoan account, string[] roles)
@@ -89,27 +105,38 @@ public sealed record TaiKhoan(int Ma, string Ten, string VaiTro)
         """, r => new ThongTinTaiKhoan(r.GetInt32(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4),
             r.GetString(5), r.GetBoolean(6), r.IsDBNull(7) ? null : r.GetString(7)), id);
 
-    internal static ThongTinTaiKhoan layHoSoCaNhan(Store s, int owner) =>
-        DocDanhBa(s, owner).Single();
-
-    internal static ThongTinTaiKhoan? layThongTinQuanLyTaiKhoan(Store s, int id) =>
-        DocDanhBa(s, id).SingleOrDefault();
-
-    internal static ThongTinTaiKhoan? layTaiKhoanVaVaiTro(Store s, int id) =>
-        layThongTinQuanLyTaiKhoan(s, id);
-
-    internal static int capNhatThongTinCaNhan(Store s, int owner, ThongTinTaiKhoan? before, ThongTinTaiKhoan after)
+    internal static KetQua<ThongTinCaNhan> layHoSoCaNhan(Store s, int nguoiThucHien)
     {
-        if (before == null || before.Ma != owner || after != before with { Ten = after.Ten, Email = after.Email, DienThoai = after.DienThoai })
-            throw new NghiepVuException("Thông tin nằm ngoài phạm vi hồ sơ.");
-        if (layHoSoCaNhan(s, owner) != before)
-            throw new NghiepVuException("Tài khoản vừa thay đổi. Hãy tải lại trước khi lưu.");
-        KiemTraLienHe(after.Ten, after.Email, after.DienThoai);
-        s.Exec("UPDATE TAIKHOAN SET TenHienThi=@p0,Email=@p1,SoDienThoai=@p2 WHERE MaTaiKhoan=@p3",
-            after.Ten.Trim(), after.Email, after.DienThoai, owner);
-        GhiCapNhat(s, owner, owner, "SUATK", after);
-        return owner;
+        var item = DocDanhBa(s, nguoiThucHien).SingleOrDefault();
+        return item == null ? KetQua<ThongTinCaNhan>.TuChoi("Không tìm thấy hồ sơ cá nhân.") :
+            KetQua<ThongTinCaNhan>.Dat(new(item.Ten, item.Email, item.DienThoai));
     }
+
+    internal static KetQua<ThongTinQuanLyTaiKhoan> layThongTinQuanLyTaiKhoan(Store s, int maTaiKhoan, int nguoiThucHien) =>
+        KetQua<ThongTinQuanLyTaiKhoan>.ThucHien(() =>
+        {
+            xacDinhPhamViTheoVaiTro(s, nguoiThucHien, "QUANTRI").LayGiaTri();
+            return DocThongTinQuanLy(s, maTaiKhoan);
+        });
+
+    internal static KetQua<ThongTinQuanLyTaiKhoan> layTaiKhoanVaVaiTro(Store s, int maTaiKhoan, int nguoiThucHien) =>
+        layThongTinQuanLyTaiKhoan(s, maTaiKhoan, nguoiThucHien);
+
+    private static ThongTinQuanLyTaiKhoan DocThongTinQuanLy(Store s, int maTaiKhoan) =>
+        ThongTinQuanLyTaiKhoan.Tu(DocDanhBa(s, maTaiKhoan).SingleOrDefault() ??
+            throw new NghiepVuException("Không tìm thấy tài khoản."));
+
+    internal static KetQua<ThongTinCaNhan> capNhatThongTinCaNhan(Store s, int nguoiThucHien, ThongTinCaNhan thongTin) =>
+        KetQua<ThongTinCaNhan>.ThucHien(() =>
+        {
+            var (name, email, phone) = thongTin;
+            KiemTraLienHe(name, email, phone);
+            s.Exec("UPDATE TAIKHOAN SET TenHienThi=@p0,Email=@p1,SoDienThoai=@p2 WHERE MaTaiKhoan=@p3",
+                name.Trim(), email, phone, nguoiThucHien);
+            var saved = DocThongTinQuanLy(s, nguoiThucHien);
+            GhiCapNhat(s, nguoiThucHien, nguoiThucHien, "SUATK", saved.SangThongTinTaiKhoan());
+            return saved.ThongTinCaNhan;
+        });
 
     internal static bool kiemTraMatKhauHienTai(Store s, int id, string password)
     {
@@ -117,68 +144,106 @@ public sealed record TaiKhoan(int Ma, string Ten, string VaiTro)
         return KiemTra(password, hash);
     }
 
-    internal static int doiThongTinXacThucAnToan(Store s, int id, string old, string value)
+    internal static KetQuaKiemTra doiThongTinXacThucAnToan(Store s, int nguoiThucHien, string matKhauHienTai, string matKhauMoi)
     {
-        if (!kiemTraMatKhauHienTai(s, id, old) || value.Length < 8)
-            throw new NghiepVuException("Kiểm tra mật khẩu hiện tại và mật khẩu mới (ít nhất 8 ký tự).");
-        return s.Exec("UPDATE TAIKHOAN SET MatKhauBam=@p0 WHERE MaTaiKhoan=@p1", Bam(value), id);
+        if (!kiemTraMatKhauHienTai(s, nguoiThucHien, matKhauHienTai) || matKhauMoi.Length < 8)
+            return new("Kiểm tra mật khẩu hiện tại và mật khẩu mới (ít nhất 8 ký tự).");
+        s.Exec("UPDATE TAIKHOAN SET MatKhauBam=@p0 WHERE MaTaiKhoan=@p1", Bam(matKhauMoi), nguoiThucHien);
+        return new();
     }
 
-    internal static string kiemTraDangNhapDuyNhat(Store s, string login, int except = 0)
+    internal static KetQuaKiemTra kiemTraDangNhapDuyNhat(Store s, string tenDangNhap, int? maTaiKhoanBoQua)
     {
-        login = login.Trim().ToLowerInvariant();
-        if (login.Length is 0 or > 100 || s.Count("SELECT COUNT(*) FROM TAIKHOAN WHERE TenDangNhap=@p0 AND MaTaiKhoan<>@p1", login, except) > 0)
-            throw new NghiepVuException("Tên đăng nhập trống, quá dài hoặc đã được sử dụng.");
-        return login;
+        string login = tenDangNhap.Trim().ToLowerInvariant();
+        return login.Length is 0 or > 100 ||
+            s.Count("SELECT COUNT(*) FROM TAIKHOAN WHERE TenDangNhap=@p0 AND (@p1 IS NULL OR MaTaiKhoan<>@p1)",
+                login, maTaiKhoanBoQua) > 0 ? new("Tên đăng nhập trống, quá dài hoặc đã được sử dụng.") : new();
     }
 
-    internal static void kiemTraQuanTriCuoiCungVaVaiTro(Store s, ThongTinTaiKhoan? before, ThongTinTaiKhoan after)
+    internal static KetQuaKiemTra kiemTraQuanTriCuoiCungVaVaiTro(Store s, int maTaiKhoan, string vaiTroMoi, int nguoiThucHien) =>
+        KetQuaKiemTra.KiemTra(() =>
+        {
+            var current = layTaiKhoanVaVaiTro(s, maTaiKhoan, nguoiThucHien).LayGiaTri();
+            KiemTraQuanTriCuoiCung(s, current, vaiTroMoi, current.DangHoatDong);
+        });
+
+    private static void KiemTraQuanTriCuoiCung(Store s, ThongTinQuanLyTaiKhoan before, string vaiTroMoi, bool dangHoatDong)
     {
-        if (after.VaiTro is not ("BS" or "NV" or "BN" or "QTV") || (before == null && after.VaiTro == "BN"))
+        if (vaiTroMoi is not ("BS" or "NV" or "BN" or "QTV"))
             throw new NghiepVuException("Chọn vai trò nội bộ hợp lệ.");
-        if (before is { VaiTro: "QTV", HoatDong: true } && (!after.HoatDong || after.VaiTro != "QTV") &&
+        if (before is { VaiTro: "QTV", DangHoatDong: true } && (!dangHoatDong || vaiTroMoi != "QTV") &&
             s.Count("SELECT COUNT(*) FROM TAIKHOAN WHERE MaVaiTro='QTV' AND DangHoatDong=1") <= 1)
             throw new NghiepVuException("Cần giữ ít nhất một quản trị viên hoạt động.");
     }
 
-    internal static string kiemTraTrungPhamViVaQuanTriCuoiCung(Store s, ThongTinTaiKhoan before, ThongTinTaiKhoan after)
-    {
-        if (after.Ma != before.Ma || layTaiKhoanVaVaiTro(s, before.Ma) != before)
-            throw new NghiepVuException("Tài khoản vừa thay đổi. Hãy tải lại trước khi lưu.");
-        kiemTraQuanTriCuoiCungVaVaiTro(s, before, after);
-        return kiemTraDangNhapDuyNhat(s, after.Login, before.Ma);
-    }
+    internal static KetQuaKiemTra kiemTraTrungPhamViVaQuanTriCuoiCung(Store s, int maTaiKhoan,
+        DuLieuCapNhatTaiKhoan deXuat, int nguoiThucHien) => KetQuaKiemTra.KiemTra(() =>
+        {
+            var current = layThongTinQuanLyTaiKhoan(s, maTaiKhoan, nguoiThucHien).LayGiaTri();
+            KiemTraQuanTriCuoiCung(s, current, current.VaiTro, deXuat.DangHoatDong);
+            kiemTraDangNhapDuyNhat(s, deXuat.TenDangNhap, maTaiKhoan).XacNhan();
+        });
 
-    internal static int capTaiKhoanVaGanVaiTro(Store s, int actor, ThongTinTaiKhoan after, string password)
+    internal static KetQua<ThongTinQuanLyTaiKhoan> capTaiKhoanVaGanVaiTro(Store s, DuLieuCapTaiKhoan duLieu, int nguoiThucHien) =>
+        KetQua<ThongTinQuanLyTaiKhoan>.ThucHien(() =>
+        {
+            xacDinhPhamViTheoVaiTro(s, nguoiThucHien, "QUANTRI").LayGiaTri();
+            if (duLieu.VaiTro is not ("BS" or "NV" or "QTV"))
+                throw new NghiepVuException("Chọn vai trò nội bộ hợp lệ.");
+            kiemTraDangNhapDuyNhat(s, duLieu.ThongTinDangKy.TenDangNhap, null).XacNhan();
+            if (duLieu.VaiTro == "BS") BacSi.kiemTraHoSoBacSiVaLienKetTaiKhoan(s, duLieu.MaBacSiLienKet).XacNhan();
+            int id = LuuTaiKhoanMoi(s, duLieu.ThongTinDangKy, duLieu.VaiTro);
+            var item = new ThongTinQuanLyTaiKhoan(id, duLieu.ThongTinDangKy.TenDangNhap,
+                duLieu.ThongTinDangKy.ThongTinCaNhan, duLieu.VaiTro, true, duLieu.MaBacSiLienKet);
+            LienKetHoSo(s, id, item.SangThongTinTaiKhoan());
+            var saved = DocThongTinQuanLy(s, id);
+            GhiCapNhat(s, nguoiThucHien, id, "CAPTK", saved.SangThongTinTaiKhoan());
+            return saved;
+        });
+
+    internal static KetQua<ThongTinQuanLyTaiKhoan> capNhatNeuDuLieuVanHienHanh(Store s, int maTaiKhoan,
+        ThongTinQuanLyTaiKhoan daXem, DuLieuCapNhatTaiKhoan deXuat, int nguoiThucHien) =>
+        KetQua<ThongTinQuanLyTaiKhoan>.ThucHien(() =>
+        {
+            if (layThongTinQuanLyTaiKhoan(s, maTaiKhoan, nguoiThucHien).LayGiaTri() != daXem)
+                throw new NghiepVuException("Tài khoản vừa thay đổi. Hãy tải lại trước khi lưu.");
+            kiemTraTrungPhamViVaQuanTriCuoiCung(s, maTaiKhoan, deXuat, nguoiThucHien).XacNhan();
+            return CapNhatQuanTri(s, nguoiThucHien, daXem with
+            {
+                TenDangNhap = deXuat.TenDangNhap,
+                ThongTinCaNhan = deXuat.ThongTinCaNhan,
+                DangHoatDong = deXuat.DangHoatDong
+            }, "SUATK");
+        });
+
+    internal static KetQua<ThongTinQuanLyTaiKhoan> ganVaiTroVaGhiLichSu(Store s, ThongTinQuanLyTaiKhoan daXem,
+        string vaiTroMoi, string? maBacSiLienKet, int nguoiThucHien) =>
+        KetQua<ThongTinQuanLyTaiKhoan>.ThucHien(() =>
+        {
+            if (layTaiKhoanVaVaiTro(s, daXem.MaTaiKhoan, nguoiThucHien).LayGiaTri() != daXem)
+                throw new NghiepVuException("Tài khoản vừa thay đổi. Hãy tải lại trước khi lưu.");
+            kiemTraQuanTriCuoiCungVaVaiTro(s, daXem.MaTaiKhoan, vaiTroMoi, nguoiThucHien).XacNhan();
+            return CapNhatQuanTri(s, nguoiThucHien, daXem with
+            {
+                VaiTro = vaiTroMoi,
+                MaBacSiLienKet = vaiTroMoi == "BS" ? maBacSiLienKet : null
+            }, "PHANQUYEN", daXem.VaiTro);
+        });
+
+    private static ThongTinQuanLyTaiKhoan CapNhatQuanTri(Store s, int actor, ThongTinQuanLyTaiKhoan item, string operation, string? vaiTroTruoc = null)
     {
+        var after = item.SangThongTinTaiKhoan();
         KiemTraLienHe(after.Ten, after.Email, after.DienThoai);
-        kiemTraQuanTriCuoiCungVaVaiTro(s, null, after);
-        var login = kiemTraDangNhapDuyNhat(s, after.Login);
-        if (after.VaiTro == "BS") BacSi.kiemTraHoSoBacSiVaLienKetTaiKhoan(s, after.BacSi);
-        int id = taoTaiKhoan(s, login, password, after.Ten, after.VaiTro, after.Email, after.DienThoai);
-        LienKetHoSo(s, id, after);
-        GhiCapNhat(s, actor, id, "CAPTK", after);
-        return id;
-    }
-
-    internal static int capNhatNeuDuLieuVanHienHanh(Store s, int actor, ThongTinTaiKhoan before, ThongTinTaiKhoan after) =>
-        CapNhatQuanTri(s, actor, before, after, "SUATK");
-
-    internal static int ganVaiTroVaGhiLichSu(Store s, int actor, ThongTinTaiKhoan before, ThongTinTaiKhoan after) =>
-        CapNhatQuanTri(s, actor, before, after, "PHANQUYEN");
-
-    private static int CapNhatQuanTri(Store s, int actor, ThongTinTaiKhoan before, ThongTinTaiKhoan after, string operation)
-    {
-        KiemTraLienHe(after.Ten, after.Email, after.DienThoai);
-        var login = kiemTraTrungPhamViVaQuanTriCuoiCung(s, before, after);
-        if (after.VaiTro == "BS") BacSi.kiemTraHoSoBacSiTuongUng(s, after.BacSi, before.Ma);
+        if (after.VaiTro == "BS") BacSi.kiemTraHoSoBacSiTuongUng(s, after.BacSi, item.MaTaiKhoan).XacNhan();
         s.Exec("""
             UPDATE TAIKHOAN SET TenDangNhap=@p0,TenHienThi=@p1,Email=@p2,SoDienThoai=@p3,MaVaiTro=@p4,DangHoatDong=@p5
             WHERE MaTaiKhoan=@p6
-            """, login, after.Ten.Trim(), after.Email, after.DienThoai, after.VaiTro, after.HoatDong, before.Ma);
-        LienKetHoSo(s, before.Ma, after);
-        GhiCapNhat(s, actor, before.Ma, operation, after);
-        return before.Ma;
+            """, after.Login.Trim().ToLowerInvariant(), after.Ten.Trim(), after.Email, after.DienThoai, after.VaiTro,
+            after.HoatDong, item.MaTaiKhoan);
+        LienKetHoSo(s, item.MaTaiKhoan, after);
+        var saved = DocThongTinQuanLy(s, item.MaTaiKhoan);
+        GhiCapNhat(s, actor, item.MaTaiKhoan, operation, saved.SangThongTinTaiKhoan(), vaiTroTruoc);
+        return saved;
     }
 
     private static void LienKetHoSo(Store s, int id, ThongTinTaiKhoan after)
@@ -186,11 +251,12 @@ public sealed record TaiKhoan(int Ma, string Ten, string VaiTro)
         s.Exec("UPDATE BACSI SET MaTaiKhoan=NULL WHERE MaTaiKhoan=@p0", id);
         if (after.VaiTro == "BS") s.Exec("UPDATE BACSI SET MaTaiKhoan=@p0 WHERE MaBacSi=@p1", id, after.BacSi);
         if (after.VaiTro == "BN" && s.Count("SELECT COUNT(*) FROM BENHNHAN WHERE MaTaiKhoan=@p0", id) == 0)
-            BenhNhan.taoHoSoBenhNhan(s, id, after.Ten, null);
+            BenhNhan.taoHoSoBenhNhan(s, id, new(after.Ten, null)).LayGiaTri();
     }
 
-    private static void GhiCapNhat(Store s, int actor, int id, string operation, ThongTinTaiKhoan after) =>
-        NhatKy.Ghi(s, actor, operation, Guid.NewGuid(), JsonSerializer.Serialize(after), "TAIKHOAN", id.ToString(), id, null);
+    private static void GhiCapNhat(Store s, int actor, int id, string operation, ThongTinTaiKhoan after, string? vaiTroTruoc = null) =>
+        NhatKy.Ghi(s, actor, operation, Guid.NewGuid(), JsonSerializer.Serialize(after), "TAIKHOAN", id.ToString(), id, null,
+            vaiTroTruoc: vaiTroTruoc);
 
     internal static void KiemTraLienHe(string name, string? email, string? phone)
     {

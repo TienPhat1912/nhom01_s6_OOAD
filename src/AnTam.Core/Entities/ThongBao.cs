@@ -8,18 +8,35 @@ public sealed record ThongBao(int Ma, int Lich, string NoiDung, DateTime Tao)
     public string LoaiThongBao { get; init; } = "";
     public DateTime ThoiDiemTao => Tao;
 
-    internal static void taoXacNhanVaLapNhacTheoBR10(Store s, int id, int ev, int slot) => CapNhat(s, id, ev, "DAT", slot);
-    internal static void taoThongBaoDoiVaCapNhatNhac(Store s, int id, int ev, int slot) => CapNhat(s, id, ev, "DOI", slot);
-    internal static void taoThongBaoHuyVaBoNhacChuaGui(Store s, int id, int ev) => CapNhat(s, id, ev, "HUY", null);
+    internal static KetQua<ThongBaoVaLichNhac> taoXacNhanVaLapNhacTheoBR10(Store s, ThayDoiLichDaGhi thayDoi) =>
+        CapNhat(s, thayDoi, "DAT", "XACNHAN", "Đã xác nhận");
 
-    private static void CapNhat(Store s, int id, int ev, string op, int? slot)
+    internal static KetQua<ThongBaoVaLichNhac> taoThongBaoDoiVaCapNhatNhac(Store s, ThayDoiLichDaGhi thayDoi) =>
+        CapNhat(s, thayDoi, "DOI", "DOI", "Đã đổi giờ");
+
+    internal static KetQua<ThongBaoVaLichNhac> taoThongBaoHuyVaBoNhacChuaGui(Store s, ThayDoiLichDaGhi thayDoi) =>
+        CapNhat(s, thayDoi, "HUY", "HUY", "Đã hủy");
+
+    private static KetQua<ThongBaoVaLichNhac> CapNhat(Store s, ThayDoiLichDaGhi thayDoi, string operation,
+        string loaiThongBao, string action)
     {
-        LichNhac.ngungNeuDangCho(s, id);
-        var action = op switch { "DAT" => "Đã xác nhận", "DOI" => "Đã đổi giờ", _ => "Đã hủy" };
-        var time = s.Read("SELECT BatDau FROM KHUNGGIO WHERE MaKhungGio=@p0", r => r.GetDateTime(0), slot).SingleOrDefault();
-        var detail = slot.HasValue ? $" · {GioKham.DiaPhuong(time):HH:mm dd/MM/yyyy}" : "";
-        s.Exec("INSERT THONGBAO VALUES(@p0,@p1,@p2,SYSUTCDATETIME())", ev, op == "DAT" ? "XACNHAN" : op, $"{action} lịch LH{id}{detail}.");
-        if (slot.HasValue) LichNhac.lapNeuConDuThoiGian(s, ev, slot.Value);
+        if (!thayDoi.CoThayDoi || thayDoi.ThayDoi is not { } suKien || suKien.DuLieu.Loai != operation ||
+            suKien.MaLichHen != thayDoi.LichHen.MaLichHen)
+            return KetQua<ThongBaoVaLichNhac>.TuChoi("Sự kiện lịch hẹn không hợp lệ.");
+
+        int id = thayDoi.LichHen.MaLichHen;
+        var reminders = LichNhac.NgungTheoLich(s, id);
+        var now = s.UtcNow();
+        var time = thayDoi.LichHen.KhungDat.BatDau;
+        bool hasSlot = suKien.DuLieu.MaKhungGioSau.HasValue;
+        var detail = hasSlot ? $" · {GioKham.DiaPhuong(time):HH:mm dd/MM/yyyy}" : "";
+        string content = $"{action} lịch LH{id}{detail}.";
+        int messageId = s.Count("INSERT THONGBAO OUTPUT INSERTED.MaThongBao VALUES(@p0,@p1,@p2,@p3)",
+            suKien.MaThayDoi, loaiThongBao, content, now);
+        if (hasSlot && LichNhac.lapNeuConDuThoiGian(s, suKien, time, now) is { } reminder)
+            reminders.Add(reminder);
+        return KetQua<ThongBaoVaLichNhac>.Dat(new(new(messageId, id, content, now)
+            { MaThayDoi = suKien.MaThayDoi, LoaiThongBao = loaiThongBao }, reminders));
     }
 
     private const string TruyVan = """
@@ -35,12 +52,13 @@ public sealed record ThongBao(int Ma, int Lich, string NoiDung, DateTime Tao)
             LoaiThongBao = row.GetString(5)
         };
 
-    internal static List<ThongBao> layThongBaoTheoChuSoHuuVaThoiGian(Store s, int owner, DateOnly? from, DateOnly? to) =>
-        s.Read(TruyVan + """
+    internal static KetQua<DanhSachThongBao> layThongBaoTheoChuSoHuuVaThoiGian(Store s, int maTaiKhoan, DateOnly? tuNgay, DateOnly? denNgay) =>
+        KetQua<DanhSachThongBao>.Dat(new(s.Read(TruyVan + """
              WHERE b.MaTaiKhoan=@p0 AND (@p1 IS NULL OR t.ThoiDiemTao>=@p1) AND (@p2 IS NULL OR t.ThoiDiemTao<@p2)
              ORDER BY t.ThoiDiemTao DESC,t.MaThongBao DESC
-            """, DocDong, owner, from.HasValue ? GioKham.Utc(from.Value, TimeOnly.MinValue) : null,
-            to.HasValue ? GioKham.Utc(to.Value.AddDays(1), TimeOnly.MinValue) : null);
+            """, DocDong, maTaiKhoan, tuNgay.HasValue ? GioKham.Utc(tuNgay.Value, TimeOnly.MinValue) : null,
+            denNgay.HasValue && denNgay != DateOnly.MaxValue ? GioKham.Utc(denNgay.Value.AddDays(1), TimeOnly.MinValue) : null)
+            .Select(ChiTietThongBao.Tu).ToList()));
 
     internal static int? layThongTinChuSoHuu(Store s, int id) => s.Read("""
         SELECT b.MaTaiKhoan FROM THONGBAO t
@@ -48,17 +66,19 @@ public sealed record ThongBao(int Ma, int Lich, string NoiDung, DateTime Tao)
         JOIN BENHNHAN b ON b.MaBenhNhan=l.MaBenhNhan WHERE t.MaThongBao=@p0
         """, row => (int?)row.GetInt32(0), id).SingleOrDefault();
 
-    internal static ThongBao layNoiDungVaThoiDiemTao(Store s, int id, int owner)
+    internal static KetQua<ChiTietThongBao> layNoiDungVaThoiDiemTao(Store s, int maThongBao, int maTaiKhoan)
     {
-        if (layThongTinChuSoHuu(s, id) != owner) throw new NghiepVuException("Không tìm thấy thông báo trong phạm vi tài khoản.");
-        return s.Read(TruyVan + " WHERE t.MaThongBao=@p0 AND b.MaTaiKhoan=@p1", DocDong, id, owner).Single();
+        if (layThongTinChuSoHuu(s, maThongBao) != maTaiKhoan)
+            return KetQua<ChiTietThongBao>.TuChoi("Không tìm thấy thông báo trong phạm vi tài khoản.");
+        var item = s.Read(TruyVan + " WHERE t.MaThongBao=@p0 AND b.MaTaiKhoan=@p1", DocDong, maThongBao, maTaiKhoan).Single();
+        return KetQua<ChiTietThongBao>.Dat(ChiTietThongBao.Tu(item));
     }
 
     internal static int TaoNhacDenHan(Store s)
     {
         var now = s.UtcNow();
         int changed = 0;
-        foreach (var reminder in LichNhac.DocChoDenHan(s, now).Where(item => item.kiemTraDenHan(now)))
+        foreach (var reminder in LichNhac.DocChoDenHan(s, now).Where(item => item.kiemTraDenHan(now).Dat))
         {
             int inserted = s.Exec("""
                 INSERT THONGBAO(MaSuKien,LoaiThongBao,NoiDung,ThoiDiemTao)
@@ -71,7 +91,8 @@ public sealed record ThongBao(int Ma, int Lich, string NoiDung, DateTime Tao)
                 """, reminder.MaThayDoiDatHoacDoi);
             bool hasMessage = inserted > 0 || s.Count("SELECT COUNT(*) FROM THONGBAO WHERE MaSuKien=@p0 AND LoaiThongBao='NHAC'",
                 reminder.MaThayDoiDatHoacDoi) > 0;
-            changed += inserted + (hasMessage ? reminder.danhDauDaTaoThongBao(s) : reminder.ngungNeuDangCho(s));
+            bool changedStatus = hasMessage ? reminder.danhDauDaTaoThongBao(s).Dat : reminder.ngungNeuDangCho(s);
+            changed += inserted + (changedStatus ? 1 : 0);
         }
         return changed;
     }

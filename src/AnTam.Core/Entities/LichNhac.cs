@@ -2,21 +2,29 @@ namespace AnTam;
 
 public sealed record LichNhac(int MaThayDoiDatHoacDoi, DateTime ThoiDiemNhac, string TrangThai)
 {
-    internal static void lapNeuConDuThoiGian(Store s, int ev, int slot) => s.Exec("""
-            INSERT LICHNHAC SELECT @p0, DATEADD(hour,-1,BatDau),'CHO' FROM KHUNGGIO
-            WHERE MaKhungGio=@p1 AND DATEADD(hour,-1,BatDau)>=SYSUTCDATETIME()
-            """, ev, slot);
+    internal static LichNhac? lapNeuConDuThoiGian(Store s, SuKienLichHen thayDoi, DateTime batDauKham, DateTime hienTai)
+    {
+        DateTime thoiDiemNhac = batDauKham.AddHours(-1);
+        if (thoiDiemNhac < hienTai) return null;
+        s.Exec("INSERT LICHNHAC VALUES(@p0,@p1,N'CHO')", thayDoi.MaThayDoi, thoiDiemNhac);
+        return new(thayDoi.MaThayDoi, thoiDiemNhac, "CHO");
+    }
 
-    internal static int ngungNeuDangCho(Store s, int appointment) => s.Exec("""
-        UPDATE n SET TrangThaiNhac='DA_NGUNG' FROM LICHNHAC n JOIN SUKIENLICHHEN e ON e.MaSuKien=n.MaSuKien
-        WHERE e.MaLichHen=@p0 AND n.TrangThaiNhac='CHO'
-        """, appointment);
+    internal static List<LichNhac> NgungTheoLich(Store s, int maLichHen)
+    {
+        var stopped = new List<LichNhac>();
+        foreach (var item in DocTheoLich(s, maLichHen).Where(item => item.TrangThai == "CHO"))
+            if (item.ngungNeuDangCho(s)) stopped.Add(item with { TrangThai = "DA_NGUNG" });
+        return stopped;
+    }
 
-    internal bool kiemTraDenHan(DateTime now) => TrangThai == "CHO" && ThoiDiemNhac <= now;
+    internal KetQuaKiemTra kiemTraDenHan(DateTime hienTai) =>
+        TrangThai == "CHO" && ThoiDiemNhac <= hienTai ? new() : new("Lần nhắc chưa đến hạn hoặc không còn chờ.");
 
-    internal int danhDauDaTaoThongBao(Store s) => doiTrangThaiCho(s, "DA_TAO");
+    internal KetQuaKiemTra danhDauDaTaoThongBao(Store s) =>
+        doiTrangThaiCho(s, "DA_TAO") == 1 ? new() : new("Lần nhắc không còn ở trạng thái chờ.");
 
-    internal int ngungNeuDangCho(Store s) => doiTrangThaiCho(s, "DA_NGUNG");
+    internal bool ngungNeuDangCho(Store s) => doiTrangThaiCho(s, "DA_NGUNG") == 1;
 
     private int doiTrangThaiCho(Store s, string status) =>
         s.Exec("UPDATE LICHNHAC SET TrangThaiNhac=@p1 WHERE MaSuKien=@p0 AND TrangThaiNhac='CHO'",

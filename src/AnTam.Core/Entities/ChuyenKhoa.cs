@@ -31,49 +31,68 @@ public sealed record ChuyenKhoa(string Ma, string Ten)
         layChuyenKhoaHoatDong(s).Where(row => (row.Ma + " " + row.Ten)
             .Contains(term.Trim(), StringComparison.CurrentCultureIgnoreCase)).ToList();
 
-    internal static ChuyenKhoa? layThongTinChuyenKhoa(Store s, string id) => Doc(s, id).SingleOrDefault();
-
-    internal static bool kiemTraTrangThaiHienTai(Store s, string id) => layThongTinChuyenKhoa(s, id)?.DangHoatDong == true;
-
-    internal static bool kiemTraHoatDong(Store s, string id) => kiemTraTrangThaiHienTai(s, id);
-
-    internal static void kiemTraChuyenKhoaHoatDong(Store s, string? id)
+    internal static KetQua<ThongTinChuyenKhoa> layThongTinChuyenKhoa(Store s, string maChuyenKhoa)
     {
-        if (id == null || !kiemTraHoatDong(s, id))
-            throw new NghiepVuException("Chọn chuyên khoa đang hoạt động.");
+        var item = Doc(s, maChuyenKhoa).SingleOrDefault();
+        return item == null ? KetQua<ThongTinChuyenKhoa>.TuChoi("Không tìm thấy chuyên khoa.") :
+            KetQua<ThongTinChuyenKhoa>.Dat(new(item.Ma, new(item.Ten, item.MoTa ?? "", item.DangHoatDong)));
     }
 
-    internal static void kiemTraMaChuyenKhoaDuyNhat(Store s, string id)
+    internal static KetQuaKiemTra kiemTraTrangThaiHienTai(Store s, string maChuyenKhoa)
     {
-        if (layThongTinChuyenKhoa(s, id) != null)
-            throw new NghiepVuException("Mã đã tồn tại hoặc dữ liệu đã thay đổi. Hãy tải lại.");
+        var result = layThongTinChuyenKhoa(s, maChuyenKhoa);
+        return result.ThanhCong && result.LayGiaTri().DuLieu.DangHoatDong ?
+            new() : new(result.LyDo ?? "Chuyên khoa đã ngừng hoạt động.");
     }
 
-    internal static ChuyenKhoa? layThongTinHienTai(Store s, string id)
-    {
-        var item = layThongTinChuyenKhoa(s, id);
-        return item == null ? null : item with { LichSuCapNhat = NhatKy.LichSu(s, "CHUYENKHOA", item.Ma) };
-    }
+    internal static KetQuaKiemTra kiemTraHoatDong(Store s, string maChuyenKhoa) => kiemTraTrangThaiHienTai(s, maChuyenKhoa);
+
+    internal static KetQuaKiemTra kiemTraChuyenKhoaHoatDong(Store s, string? maChuyenKhoa) =>
+        maChuyenKhoa != null && kiemTraHoatDong(s, maChuyenKhoa).Dat ? new() : new("Chọn chuyên khoa đang hoạt động.");
+
+    internal static KetQuaKiemTra kiemTraMaChuyenKhoaDuyNhat(Store s, string maChuyenKhoa) =>
+        layThongTinChuyenKhoa(s, maChuyenKhoa).ThanhCong ?
+            new("Mã đã tồn tại hoặc dữ liệu đã thay đổi. Hãy tải lại.") : new();
+
+    internal static KetQua<ThongTinChuyenKhoa> layThongTinHienTai(Store s, string maChuyenKhoa, int nguoiThucHien) =>
+        KetQua<ThongTinChuyenKhoa>.ThucHien(() =>
+        {
+            TaiKhoan.xacDinhPhamViTheoVaiTro(s, nguoiThucHien, "QUANTRI").LayGiaTri();
+            return layThongTinChuyenKhoa(s, maChuyenKhoa).LayGiaTri();
+        });
 
     internal static List<BacSi> xacDinhBacSiLienQuan(Store s, string id) => BacSi.DocTheoKhoa(s, id);
 
     internal static List<LichLamViec> xacDinhQuyTacVaCaTheoNgayTheoKhoa(Store s, string id, DateTime now) =>
-        xacDinhBacSiLienQuan(s, id).Select(doctor => BacSi.xacDinhQuyTacVaCaTheoNgayLienQuan(s, doctor.Ma, now)).ToList();
+        xacDinhBacSiLienQuan(s, id).Select(doctor => BacSi.xacDinhQuyTacVaCaTheoNgayLienQuan(s, doctor.Ma, now).LayGiaTri()).ToList();
 
-    internal static void taoChuyenKhoa(Store s, MucDanhMuc after, int actor)
-    {
-        kiemTraMaChuyenKhoaDuyNhat(s, after.Ma);
-        s.Exec("INSERT CHUYENKHOA VALUES(@p0,@p1,@p2,@p3)", after.Ma, after.Ten, after.MoTa, after.HoatDong);
-        NhatKy.Ghi(s, actor, "THEM", Guid.NewGuid(), System.Text.Json.JsonSerializer.Serialize(after), "CHUYENKHOA", after.Ma, 1, null);
-    }
+    internal static KetQua<ChuyenKhoa> taoChuyenKhoa(Store s, string maChuyenKhoa, DuLieuChuyenKhoa thongTin, int nguoiThucHien) =>
+        KetQua<ChuyenKhoa>.ThucHien(() =>
+        {
+            TaiKhoan.xacDinhPhamViTheoVaiTro(s, nguoiThucHien, "QUANTRI").LayGiaTri();
+            kiemTraMaChuyenKhoaDuyNhat(s, maChuyenKhoa).XacNhan();
+            s.Exec("INSERT CHUYENKHOA VALUES(@p0,@p1,@p2,@p3)", maChuyenKhoa, thongTin.TenChuyenKhoa, thongTin.MoTa, thongTin.DangHoatDong);
+            return DocVaGhi(s, maChuyenKhoa, nguoiThucHien, "THEM");
+        });
 
-    internal static void capNhatVaNgungSinhCaNeuNgungHoatDong(Store s, MucDanhMuc before, MucDanhMuc after, int actor)
+    internal static KetQua<ChuyenKhoa> capNhatVaNgungSinhCaNeuNgungHoatDong(Store s, ThongTinChuyenKhoa daXem,
+        DuLieuChuyenKhoa deXuat, int nguoiThucHien) => KetQua<ChuyenKhoa>.ThucHien(() =>
     {
+        var id = daXem.MaChuyenKhoa;
+        if (layThongTinHienTai(s, id, nguoiThucHien).LayGiaTri() != daXem)
+            throw new NghiepVuException("Mã đã tồn tại hoặc dữ liệu đã thay đổi. Hãy tải lại.");
         s.Exec("UPDATE CHUYENKHOA SET TenChuyenKhoa=@p1,MoTa=@p2,DangHoatDong=@p3 WHERE MaChuyenKhoa=@p0",
-            after.Ma, after.Ten, after.MoTa, after.HoatDong);
-        if (before.HoatDong && !after.HoatDong)
-            foreach (var doctor in xacDinhBacSiLienQuan(s, after.Ma))
-                QuyTacLich.ngungApDung(s, doctor.Ma);
-        NhatKy.Ghi(s, actor, "CAPNHAT", Guid.NewGuid(), System.Text.Json.JsonSerializer.Serialize(after), "CHUYENKHOA", after.Ma, 1, null);
+            id, deXuat.TenChuyenKhoa, deXuat.MoTa, deXuat.DangHoatDong);
+        if (daXem.DuLieu.DangHoatDong && !deXuat.DangHoatDong)
+            foreach (var doctor in xacDinhBacSiLienQuan(s, id))
+                QuyTacLich.NgungTheoBacSi(s, doctor.Ma);
+        return DocVaGhi(s, id, nguoiThucHien, "CAPNHAT");
+    });
+
+    private static ChuyenKhoa DocVaGhi(Store s, string id, int actor, string operation)
+    {
+        var item = Doc(s, id).Single();
+        NhatKy.Ghi(s, actor, operation, Guid.NewGuid(), System.Text.Json.JsonSerializer.Serialize(ToDanhMuc(item)), "CHUYENKHOA", id, 1, null);
+        return item with { LichSuCapNhat = NhatKy.LichSu(s, "CHUYENKHOA", id) };
     }
 }

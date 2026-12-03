@@ -20,8 +20,14 @@ public sealed class PhienDangNhap
         BatDau = now;
         HetHan = now.AddHours(8);
     }
-    internal static PhienDangNhap thietLapPhien(Store s, TaiKhoan user) =>
-        new(user, TaiKhoan.xacDinhPhamViTheoVaiTro(s, user, [user.VaiTro]), s.UtcNow());
+    internal static KetQua<PhienDangNhap> thietLapPhien(Store s, TaiKhoan taiKhoan) =>
+        KetQua<PhienDangNhap>.ThucHien(() =>
+        {
+            var scope = TaiKhoan.xacDinhPhamViTheoVaiTro(s, taiKhoan.Ma, "DANGNHAP").LayGiaTri();
+            if (scope.VaiTro != taiKhoan.VaiTro)
+                throw new NghiepVuException("Quyền của tài khoản vừa thay đổi. Đăng nhập lại.");
+            return new(taiKhoan, scope, s.UtcNow());
+        });
     public void DangXuat() => ended = true;
     internal void KiemTra(Store s, params string[] roles)
     {
