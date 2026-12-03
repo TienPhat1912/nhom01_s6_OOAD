@@ -1,5 +1,7 @@
 # Bộ hướng dẫn triển khai hệ thống quản lý đặt lịch khám
 
+Các đặc tả và tài liệu tham chiếu trong thư mục này phục vụ đồ án OOAD. Những hướng dẫn bên dưới dùng tên project và script của ClinicBooking ở thời điểm lập kế hoạch. Để build, chạy hoặc kiểm thử An Tâm hiện tại, dùng [README của dự án](../README.md) và [hướng dẫn kỹ thuật](../docs/huong-dan-ky-thuat.md).
+
 Bộ file dành cho Agent triển khai đồ án bằng **C# WinForms trên .NET 9** và **SQL Server 2022 chạy qua Docker Compose**. Tài liệu bao phủ 28 use case của báo cáo nhóm. Hai phần ưu tiên chạy demo là **Đặt lịch khám** và **Quản lý lịch làm việc của bác sĩ**.
 
 ## Cách đưa vào repo

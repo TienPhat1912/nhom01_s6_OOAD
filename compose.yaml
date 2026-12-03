@@ -1,3 +1,4 @@
+name: antam-demo
 services:
   sqlserver:
     image: mcr.microsoft.com/mssql/server:2022-latest
@@ -5,20 +6,19 @@ services:
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Developer
-      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in docker/.env}"
+      MSSQL_SA_PASSWORD: "${ANTAM_SA_PASSWORD:?Run Start-AnTam.ps1 -Docker first}"
     ports:
-      - "127.0.0.1:${MSSQL_HOST_PORT:-1433}:1433"
+      - "127.0.0.1:14332:1433"
     volumes:
-      - sqlserver-data:/var/opt/mssql
-      - ./docker/init.sql:/opt/clinicbooking/init.sql:ro
+      - sql-data:/var/opt/mssql
     healthcheck:
       test:
         - CMD-SHELL
-        - SQLCMDPASSWORD=$$MSSQL_SA_PASSWORD /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -l 5 -Q "SET NOCOUNT ON; SELECT 1;" >/dev/null
+        - SQLCMDPASSWORD="$$MSSQL_SA_PASSWORD" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -l 5 -Q "SELECT 1" >/dev/null
       interval: 5s
       timeout: 8s
       retries: 24
       start_period: 30s
 
 volumes:
-  sqlserver-data:
+  sql-data:
