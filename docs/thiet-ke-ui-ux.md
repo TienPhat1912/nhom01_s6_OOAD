@@ -1,6 +1,6 @@
 # Thiết kế giao diện và trải nghiệm người dùng An Tâm
 
-An Tâm là ứng dụng đặt lịch khám có bốn vai trò. Bệnh nhân cần chọn được người khám, bác sĩ và giờ. Nhân viên cần đối chiếu đúng hồ sơ trước khi đặt hộ hoặc tiếp nhận. Bác sĩ cần xem lịch của mình. Quản trị viên cần thấy tác động trước khi sửa lịch hoặc danh mục. Thiết kế bao phủ UC01–UC28 và đặc tả control, event, kết quả và trạng thái lỗi của từng màn hình. [Đề chấm cuối kỳ](../../TLTK/261_BaoCaoCuoiKi.docx) · [Biểu đồ tuần tự](design-flows.md) · [Thiết kế lớp](chuong-5-thiet-ke-moi.md) · [Quy tắc nghiệp vụ](../rules/BUSINESS_RULES.md)
+An Tâm là ứng dụng đặt lịch khám có bốn vai trò. Bệnh nhân cần chọn được người khám, bác sĩ và giờ. Nhân viên cần đối chiếu đúng hồ sơ trước khi đặt hộ hoặc tiếp nhận. Bác sĩ cần xem lịch của mình. Quản trị viên cần thấy tác động trước khi sửa lịch hoặc danh mục. Thiết kế bao phủ UC01–UC28 và đặc tả control, event, kết quả và trạng thái lỗi của từng màn hình. [Đề chấm cuối kỳ](../rules/references/261_BaoCaoCuoiKi.docx) · [Đối chiếu biểu đồ tuần tự](chuong-4-doi-chieu-thiet-ke-moi.md) · [Thiết kế lớp](chuong-5-thiet-ke-moi.md) · [Quy tắc nghiệp vụ](../rules/BUSINESS_RULES.md)
 
 [Mở prototype tương tác](ui-ux-prototype/index.html) hoặc [xem bộ ảnh giao diện theo use case](ui-ux-screens/index.md). Bộ chọn vai trò của prototype giúp xem nhanh bốn không gian làm việc bằng dữ liệu minh họa. Trên ứng dụng, quyền và menu lấy từ phiên đã đăng nhập. [Mẫu màn hình bổ sung](ui-ux-prototype/report-screens.html) thể hiện các biểu mẫu đăng nhập, quản trị tài khoản, danh mục và phương án lịch làm việc.
 
@@ -138,4 +138,4 @@ Nếu vướng lịch Đã xác nhận, phương án nêu mã và giờ để nh
 | Quản trị viên sửa dữ liệu vừa thay đổi | Giao diện báo rõ cần làm mới và cho đối chiếu phần nhập, tránh ghi đè kết quả của người khác. |
 | Thao tác bằng bàn phím | Có thể chọn điều hướng, nhập bộ lọc, chọn giờ, xem lại và xác nhận bằng bàn phím. Focus nhìn thấy và quay về đúng ngữ cảnh sau khi đóng xác nhận. |
 
-Trong buổi demo đồ án, hai luồng có thể trình diễn liền mạch là **đặt lịch khám** và **quản lý lịch làm việc**. Luồng quản lý cần chạy nhánh tạo, điều chỉnh hoặc đóng/mở theo thao tác giảng viên chọn. Prototype dùng để duyệt bố cục và tương tác. Điểm demo chương trình dựa trên hành vi của ứng dụng kết nối dữ liệu khi triển khai. [Đề chấm cuối kỳ](../../TLTK/261_BaoCaoCuoiKi.docx)
+Trong buổi demo đồ án, hai luồng có thể trình diễn liền mạch là **đặt lịch khám** và **quản lý lịch làm việc**. Luồng quản lý cần chạy nhánh tạo, điều chỉnh hoặc đóng/mở theo thao tác giảng viên chọn. Prototype dùng để duyệt bố cục và tương tác. Điểm demo chương trình dựa trên hành vi của ứng dụng kết nối dữ liệu khi triển khai. [Đề chấm cuối kỳ](../rules/references/261_BaoCaoCuoiKi.docx)

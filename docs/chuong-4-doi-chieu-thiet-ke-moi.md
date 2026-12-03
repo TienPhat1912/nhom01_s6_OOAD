@@ -1,6 +1,6 @@
 # Đối chiếu thông điệp Entity giữa Chương 4 và Chương 5
 
-Thiết kế lớp ánh xạ các lifeline Entity và thông điệp trong UC01–UC28. Đối chiếu 42 phần hình từ Hình 11 đến Hình 52 xác định tám tên lifeline Entity. Bảng dưới đối chiếu 91 lượt gọi với 86 phương thức của tám lớp tương ứng. Phương thức dùng ở nhiều UC được khai báo một lần trên lớp nhận. [Báo cáo nguồn](../rules/references/S6_Nhom01_Lan04.docx) · [Bảng thông điệp Chương 4](design-flows.md) · [Đặc tả lớp và chữ ký](chuong-5-thiet-ke-moi.md#53-đặc-tả-các-lớp-từ-biểu-đồ-tuần-tự)
+Thiết kế lớp ánh xạ các lifeline Entity và thông điệp trong UC01–UC28. Đối chiếu 42 phần hình từ Hình 11 đến Hình 52 xác định tám tên lifeline Entity. Bảng dưới đối chiếu 91 lượt gọi với 86 phương thức của tám lớp tương ứng. Phương thức dùng ở nhiều UC được khai báo một lần trên lớp nhận. [Đặc tả lớp và chữ ký](chuong-5-thiet-ke-moi.md#53-đặc-tả-các-lớp-từ-biểu-đồ-tuần-tự)
 
 | Use case | Hình | Thông điệp → phương thức trên lớp nhận |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Chương 5. Thiết kế lớp theo biểu đồ tuần tự
 
-Biểu đồ tuần tự UC01–UC28 xác định tám lớp nhận thông điệp. Chương này giữ tên phương thức và trách nhiệm của các lời gọi đó. Năm lớp nghiệp vụ bổ sung được sử dụng bên trong các phương thức hiện có. [Biểu đồ tuần tự Chương 4](../rules/references/S6_Nhom01_Lan04.docx) · [Đối chiếu từng thông điệp](chuong-4-doi-chieu-thiet-ke-moi.md)
+Biểu đồ tuần tự UC01–UC28 xác định tám lớp nhận thông điệp. Chương này giữ tên phương thức và trách nhiệm của các lời gọi đó. Năm lớp nghiệp vụ bổ sung được sử dụng bên trong các phương thức hiện có. Biểu đồ tuần tự Chương 4 (bản lưu của nhóm) · [Đối chiếu từng thông điệp](chuong-4-doi-chieu-thiet-ke-moi.md)
 
 ## 5.1. Phạm vi và ký hiệu
 

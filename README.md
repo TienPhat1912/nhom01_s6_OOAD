@@ -1,10 +1,10 @@
 # An Tâm · Hệ thống quản lý đặt lịch khám
 
-Ứng dụng WinForms nằm trong `src/AnTam.Desktop`, nghiệp vụ và lược đồ SQL nằm trong `src/AnTam.Core`. Mở **PowerShell tại thư mục chứa README này** (`demos`) để chạy các lệnh bên dưới. [Solution An Tâm](AnTam.sln)
+Ứng dụng WinForms nằm trong `src/AnTam.Desktop`, nghiệp vụ và lược đồ SQL nằm trong `src/AnTam.Core`. Sau khi tải mã nguồn, mở **PowerShell tại thư mục chứa `AnTam.sln` và `Start-AnTam.ps1`**. [Solution An Tâm](AnTam.sln)
 
 ## Chạy An Tâm lần đầu
 
-Trên Windows có .NET SDK 9, mở Docker Desktop ở chế độ Linux containers rồi chạy các lệnh sau tại thư mục `demos`. WinForms chạy trên Windows. Docker chạy SQL Server 2022 và lưu dữ liệu trong volume riêng của An Tâm. [Cấu hình Compose](compose.yaml)
+Trên Windows có .NET SDK 9, mở Docker Desktop ở chế độ Linux containers rồi chạy lần lượt ba lệnh bên dưới. WinForms chạy trên Windows. Docker chạy SQL Server 2022 và lưu dữ liệu trong volume riêng của An Tâm. [Cấu hình Compose](compose.yaml)
 
 ```powershell
 .\Start-AnTam.ps1 -PrepareOnly
@@ -41,4 +41,10 @@ Lệnh chạy bộ kiểm thử SQL và kiểm thử giao diện được ghi tr
 | [tools/AnTam.Tools](tools/AnTam.Tools) | Khởi tạo database, cấp login Docker và xử lý nhắc lịch |
 | [tests](tests) | Kiểm thử tích hợp SQL Server và kiểm thử qua cửa sổ WinForms |
 | [docs](docs) | Thiết kế lớp, cơ sở dữ liệu, giao diện và ảnh minh họa |
-| [rules/references](rules/references) | Báo cáo nguồn và yêu cầu đồ án |
+| [Quy tắc nghiệp vụ](rules/BUSINESS_RULES.md) | Các điều kiện xử lý tài khoản, lịch làm việc và lịch hẹn |
+
+## Tài liệu đồ án
+
+- [Hướng dẫn cài đặt (Word)](S6_Nhom01/ChuongTrinh/S6_Nhom01_HD_CaiDat.docx)
+- [Kịch bản tạo cơ sở dữ liệu (SQL Server)](S6_Nhom01/ChuongTrinh/Database/S6_Nhom01_DB.sql)
+- [Chương 7 – Triển khai và kiểm thử](docs/chuong-7-trien-khai-va-kiem-thu.md)

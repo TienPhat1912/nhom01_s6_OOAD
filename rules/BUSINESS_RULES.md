@@ -1,6 +1,6 @@
 # Ràng buộc nghiệp vụ
 
-Đối chiếu từng mục với §3.1.1, use case tương ứng và §6.4–6.5 của [báo cáo nhóm](references/S6_Nhom01_Lan04.docx).
+Đối chiếu từng mục với §3.1.1, use case tương ứng và §6.4–6.5 của báo cáo của nhóm.
 
 | Mã | Điều bắt buộc khi triển khai |
 | --- | --- |
