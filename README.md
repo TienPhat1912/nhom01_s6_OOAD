@@ -4,34 +4,17 @@
 
 ## Chạy An Tâm lần đầu
 
-### Dùng Docker Compose
-
 Trên Windows có .NET SDK 9, mở Docker Desktop ở chế độ Linux containers rồi chạy các lệnh sau tại thư mục `demos`. WinForms chạy trên Windows. Docker chạy SQL Server 2022 và lưu dữ liệu trong volume riêng của An Tâm. [Cấu hình Compose](compose.yaml)
 
 ```powershell
-.\Start-AnTam.ps1 -Docker -PrepareOnly
-.\Start-AnTam.ps1 -Docker -ShowDemoPassword
-.\Start-AnTam.ps1 -Docker
+.\Start-AnTam.ps1 -PrepareOnly
+.\Start-AnTam.ps1 -ShowDemoPassword
+.\Start-AnTam.ps1
 ```
 
 Lệnh đầu chờ SQL Server sẵn sàng tại `127.0.0.1,14332`, tạo database `AnTam_Demo` và cấp bốn tài khoản demo. Lệnh thứ hai hiển thị mật khẩu đăng nhập ứng dụng. Từ lần sau, dùng lệnh thứ ba để mở lại. Khi kết thúc buổi demo, dừng SQL Server bằng `docker compose stop`.
 
-### Dùng SQL Server Express trên Windows
-
-Cần Windows, .NET SDK 9 và SQL Server đang chạy. Mặc định ứng dụng kết nối đến `.\SQLEXPRESS` bằng tài khoản Windows hiện tại. Tài khoản này cần quyền tạo cơ sở dữ liệu `AnTam_Demo` ở lần khởi tạo. Nếu dùng SQL Server ở địa chỉ khác, đặt biến môi trường `ANTAM_SQL` thành chuỗi kết nối trước khi chạy script.
-
-```powershell
-# 1. Build bản Release nếu cần và tạo cơ sở dữ liệu cùng bốn tài khoản demo
-.\Start-AnTam.ps1 -PrepareOnly
-
-# 2. Xem mật khẩu ban đầu dùng chung cho bốn tài khoản
-.\Start-AnTam.ps1 -ShowDemoPassword
-
-# 3. Mở ứng dụng
-.\Start-AnTam.ps1
-```
-
-Ở các lần sau, chỉ cần chạy lệnh thứ ba. Nếu vừa sửa mã nguồn, chạy `dotnet build .\AnTam.sln -c Release` trước khi mở lại. Để chạy bằng Visual Studio, sau bước 1 và 2, mở `AnTam.sln`, chọn **AnTam.Desktop** làm **Startup Project** rồi nhấn **F5**.
+Để chạy bằng Visual Studio, chạy `.\Start-AnTam.ps1 -PrepareOnly` một lần để khởi tạo Docker và database. Mở `AnTam.sln`, chọn **AnTam.Desktop** làm **Startup Project** rồi nhấn **F5** khi container đang chạy.
 
 ## Tài khoản và luồng chạy thử
 

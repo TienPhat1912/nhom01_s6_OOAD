@@ -8,7 +8,8 @@ internal static class ReceptionChecks
     {
         // Only the database created by this test run receives historical appointments.
         if (!System.Text.RegularExpressions.Regex.IsMatch(name, "^AnTam_Test_[a-f0-9]{32}$")) throw new InvalidOperationException();
-        var config = Environment.GetEnvironmentVariable("ANTAM_SQL") ?? @"Server=.\SQLEXPRESS;Integrated Security=true;Encrypt=true;TrustServerCertificate=true";
+        var config = Environment.GetEnvironmentVariable("ANTAM_SQL") ??
+            throw new InvalidOperationException(@"Chạy .\Start-AnTam.ps1 -Test để dùng database kiểm thử trong Docker.");
         var builder = new SqlConnectionStringBuilder(config) { InitialCatalog = name };
         using var connection = new SqlConnection(builder.ConnectionString); connection.Open();
         var profile = app.BenhNhanDuocChon(patient).Single();

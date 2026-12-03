@@ -6,7 +6,7 @@ services:
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: Developer
-      MSSQL_SA_PASSWORD: "${ANTAM_SA_PASSWORD:?Run Start-AnTam.ps1 -Docker first}"
+      MSSQL_SA_PASSWORD: "${ANTAM_SA_PASSWORD:?Run Start-AnTam.ps1 -PrepareOnly first}"
     ports:
       - "127.0.0.1:14332:1433"
     volumes:

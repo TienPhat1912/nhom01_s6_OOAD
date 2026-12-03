@@ -11,13 +11,39 @@ public sealed class Database
     public const string Demo = "AnTam_Demo";
     public Database(string? name = null)
     {
-        var config = Environment.GetEnvironmentVariable("ANTAM_SQL") ??
-            @"Server=.\SQLEXPRESS;Integrated Security=true;Encrypt=true;TrustServerCertificate=true";
+        var config = Environment.GetEnvironmentVariable("ANTAM_SQL") ?? DockerRuntimeConnection();
         var builder = new SqlConnectionStringBuilder(config);
         builder.InitialCatalog = name ?? Demo;
         if (builder.InitialCatalog != Demo && !System.Text.RegularExpressions.Regex.IsMatch(builder.InitialCatalog, "^AnTam_Test_[a-f0-9]{32}$"))
             throw new InvalidOperationException("Chỉ sử dụng cơ sở dữ liệu của bản An Tâm mới.");
         connectionString = builder.ConnectionString;
+    }
+
+    // Visual Studio starts the desktop project directly, outside the PowerShell launcher.
+    private static string DockerRuntimeConnection()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory != null && !File.Exists(Path.Combine(directory.FullName, "AnTam.sln")))
+            directory = directory.Parent;
+        if (directory != null)
+        {
+            var envFile = Path.Combine(directory.FullName, ".env");
+            const string key = "ANTAM_RUNTIME_PASSWORD=";
+            if (File.Exists(envFile) && File.ReadLines(envFile).FirstOrDefault(line => line.StartsWith(key, StringComparison.Ordinal)) is string entry)
+            {
+                string password = entry[key.Length..].Trim();
+                if (password.Length > 0)
+                    return new SqlConnectionStringBuilder
+                    {
+                        DataSource = "127.0.0.1,14332",
+                        UserID = "antam_app",
+                        Password = password,
+                        Encrypt = true,
+                        TrustServerCertificate = true
+                    }.ConnectionString;
+            }
+        }
+        throw new NghiepVuException(@"Hãy chạy .\Start-AnTam.ps1 -PrepareOnly tại thư mục dự án để khởi tạo SQL Server trong Docker.");
     }
 
     public T Run<T>(Func<Store, T> action, bool write = false)

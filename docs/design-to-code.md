@@ -2,7 +2,7 @@
 
 ## Bản xây lại trong AnTam.sln
 
-Luồng đã chạy trên WinForms gồm đăng nhập quản trị, tạo một ca 12 khung, đăng nhập bệnh nhân, chọn giờ và xác nhận đặt, đăng xuất rồi đăng nhập lại để xem đúng mã lịch. Bản Release dùng database `AnTam_Demo` trên SQL Server Express với 14 bảng và bốn vai trò. Bộ kiểm tra SQL chạy trên database tách riêng từng lần. [Solution và hướng dẫn](../README.md) · [Kiểm thử giao diện](../tests/AnTam.UiChecks/Program.cs)
+Luồng đã chạy trên WinForms gồm đăng nhập quản trị, tạo một ca 12 khung, đăng nhập bệnh nhân, chọn giờ và xác nhận đặt, đăng xuất rồi đăng nhập lại để xem đúng mã lịch. Bản Release dùng database `AnTam_Demo` trên SQL Server 2022 trong Docker với 14 bảng và bốn vai trò. Bộ kiểm tra SQL chạy trên database tách riêng từng lần. [Solution và hướng dẫn](../README.md) · [Kiểm thử giao diện](../tests/AnTam.UiChecks/Program.cs)
 
 | Bước | Vị trí triển khai |
 | --- | --- |

@@ -7,7 +7,14 @@ internal static class Program
     static void Main()
     {
         ApplicationConfiguration.Initialize();
-        var app = new PhongKham(new Database());
-        Application.Run(new MainWindow(app));
+        try
+        {
+            var app = new PhongKham(new Database());
+            Application.Run(new MainWindow(app));
+        }
+        catch (NghiepVuException ex)
+        {
+            MessageBox.Show(ex.Message, "An Tâm", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
     }
 }

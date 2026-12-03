@@ -4,12 +4,13 @@ Hướng dẫn cài đặt, tài khoản demo và lệnh khởi động nằm tr
 
 ## Kiểm thử
 
-Chạy các lệnh từ thư mục chứa `AnTam.sln`. Mặc định hai bộ kiểm thử dùng SQL Server Express trên máy bằng tài khoản Windows. Nếu dùng SQL Server khác, đặt `ANTAM_SQL` thành chuỗi kết nối của tài khoản có quyền tạo database kiểm thử.
+Mở Docker Desktop ở chế độ Linux containers. Từ thư mục chứa `AnTam.sln`, chạy:
 
 ```powershell
-dotnet run --project tests/AnTam.IntegrationTests
-dotnet run --project tests/AnTam.UiChecks
+.\Start-AnTam.ps1 -Test
 ```
+
+Script chờ SQL Server trong Docker sẵn sàng rồi chạy lần lượt hai project kiểm thử. Bộ kiểm thử dùng tài khoản có quyền tạo database riêng. Ứng dụng WinForms dùng login `antam_app` trên cùng container.
 
 Mỗi lần kiểm thử sử dụng một database SQL Server riêng với tên bắt đầu bằng `AnTam_Test_`. Bộ SQL kiểm tra đăng nhập, quyền, trạng thái, tranh chấp cùng khung, lịch giao giờ, dữ liệu lịch sử, lịch định kỳ, danh mục và nhắc lịch. Bộ WinForms thao tác trên cửa sổ thật và hai hộp thoại xác nhận của luồng demo.
 
