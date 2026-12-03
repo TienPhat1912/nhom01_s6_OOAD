@@ -1,6 +1,42 @@
-# Hệ thống quản lý đặt lịch khám
+# An Tâm · Hệ thống quản lý đặt lịch khám
 
-## Chạy bản phát hành trên Windows x64
+Ứng dụng WinForms nằm trong thư mục `an-tam`. Mở **PowerShell tại thư mục chứa README này** (`demos`) để chạy các lệnh bên dưới. [Solution An Tâm](an-tam/AnTam.sln)
+
+## Chạy An Tâm lần đầu
+
+Cần Windows, .NET SDK 9 và SQL Server đang chạy. Mặc định ứng dụng kết nối đến `.\SQLEXPRESS` bằng tài khoản Windows hiện tại. Tài khoản này cần quyền tạo cơ sở dữ liệu `AnTam_Demo` ở lần khởi tạo. Nếu dùng SQL Server ở địa chỉ khác, đặt biến môi trường `ANTAM_SQL` thành chuỗi kết nối trước khi chạy script.
+
+```powershell
+# 1. Build bản Release nếu cần và tạo cơ sở dữ liệu cùng bốn tài khoản demo
+.\an-tam\Start-AnTam.ps1 -PrepareOnly
+
+# 2. Xem mật khẩu ban đầu dùng chung cho bốn tài khoản
+.\an-tam\Start-AnTam.ps1 -ShowDemoPassword
+
+# 3. Mở ứng dụng
+.\an-tam\Start-AnTam.ps1
+```
+
+Ở các lần sau, chỉ cần chạy lệnh thứ ba. Nếu vừa sửa mã nguồn, chạy `dotnet build .\an-tam\AnTam.sln -c Release` trước khi mở lại. Để chạy bằng Visual Studio, sau bước 1 và 2, mở `an-tam/AnTam.sln`, chọn **AnTam.Desktop** làm **Startup Project** rồi nhấn **F5**.
+
+## Tài khoản và luồng chạy thử
+
+| Tên đăng nhập | Vai trò | Thao tác có thể thử |
+| --- | --- | --- |
+| `quantri` | Quản trị viên | Tạo ca làm việc cho bác sĩ |
+| `benhnhan` | Bệnh nhân | Chọn giờ khám, đặt lịch và xem lịch đã lưu |
+| `nhanvien` | Nhân viên | Đặt lịch hộ hoặc tiếp nhận bệnh nhân |
+| `bacsi` | Bác sĩ | Xem ca làm việc và lịch hẹn của mình |
+
+1. Đăng nhập bằng `quantri`. Trong **Lịch làm việc**, chọn bác sĩ **Trần Minh An** và ngày mai. Bấm **Tạo ca làm việc**, chọn ca sáng, bấm **Xem trước và tạo ca** rồi xác nhận.
+2. Đăng xuất và đăng nhập bằng `benhnhan`. Trong **Đặt lịch khám**, chọn cùng bác sĩ và ngày, bấm một giờ còn trống rồi xác nhận. Màn hình kết quả hiển thị mã lịch.
+3. Đăng xuất và đăng nhập lại bằng `benhnhan`. Mở **Lịch hẹn** để kiểm tra đúng mã lịch và giờ vừa đặt.
+
+Lệnh chạy bộ kiểm thử SQL và kiểm thử giao diện được ghi trong [README của An Tâm](an-tam/README.md#kiểm-thử).
+
+## Phiên bản ClinicBooking trước đây
+
+### Chạy bản phát hành ClinicBooking trên Windows x64
 
 Giải nén toàn bộ `ClinicBooking-win-x64.zip`, khởi động Docker Desktop ở chế độ Linux containers rồi mở PowerShell tại thư mục vừa giải nén. Bản này đã kèm runtime .NET 9.
 
@@ -10,7 +46,7 @@ Giải nén toàn bộ `ClinicBooking-win-x64.zip`, khởi động Docker Deskto
 
 Để diễn tập trên dữ liệu sạch mà vẫn giữ DB cũ, truyền một tên mới, ví dụ `./scripts/Start-Demo.ps1 -DatabaseName ClinicBookingDemoLan2`. Mở phiên thứ hai bằng cùng lệnh và cùng tên database. Đọc mật khẩu demo trong `docker/.env` trên máy chạy. Dừng bằng `docker compose -p clinicbooking-ooad --env-file docker/.env down`. Khởi động lại bằng script. Kịch bản cho từng vai trò nằm ở [DEMO.md](rules/DEMO.md).
 
-## Chạy từ mã nguồn
+### Chạy ClinicBooking từ mã nguồn
 
 Phiên WinForms hết hạn sau 8 giờ. Đặt `CLINICBOOKING_SESSION_HOURS` từ 1 đến 24 để đổi thời hạn. Thay đổi quyền hoặc khóa tài khoản có hiệu lực ở lần truy cập nghiệp vụ tiếp theo.
 

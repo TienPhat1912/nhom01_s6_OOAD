@@ -2,6 +2,21 @@ bin/
 obj/
 .vs/
 *.user
+*.suo
+*.sln.DotSettings.user
 TestResults/
 .env
+.env.*
+!.env.example
 artifacts/
+
+# Local SQL Server data and backups
+*.mdf
+*.ndf
+*.ldf
+*.bak
+
+# Generated packages and temporary Office files
+/ClinicBooking-win-x64.zip
+/docs/docs.zip
+~$*

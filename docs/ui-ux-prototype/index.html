@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>An Tâm · Thiết kế giao diện đặt lịch khám</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="prototype.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#content">Đến nội dung chính</a>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><div><strong>An Tâm</strong><small>Phòng khám</small></div></div>
+    <div class="top-context">
+      <span class="demo-label">Bản mẫu</span>
+      <label class="role-select" for="role"><span>Vai trò</span><select id="role" aria-label="Vai trò minh họa"><option value="patient">Bệnh nhân</option><option value="staff">Nhân viên tiếp nhận</option><option value="doctor">Bác sĩ</option><option value="admin">Quản trị viên</option></select></label>
+    </div>
+  </header>
+  <div class="shell">
+    <aside class="sidebar">
+      <nav id="navigation" class="navigation" aria-label="Điều hướng chính"></nav>
+      <div id="identity" class="identity"></div>
+    </aside>
+    <main id="content" tabindex="-1"></main>
+  </div>
+  <span id="announcement" class="sr-only" aria-live="polite"></span>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+</body>
+</html>

@@ -1,0 +1,16 @@
+namespace AnTam;
+
+internal static class DieuKhienDieuKienDat
+{
+    internal static void kiemTraDieuKienDat(Store s, int patient, int slot, int? skip)
+    {
+        if (!BacSi.kiemTraHoatDongBacSiVaKhoa(s, slot))
+            throw new NghiepVuException("Bác sĩ hoặc chuyên khoa không còn nhận lịch ở khung này.");
+        if (!LichLamViec.kiemTraCaTheoNgayVaTrangThaiKhungGio(s, slot))
+            throw new NghiepVuException("Khung đã đóng hoặc đã đến giờ bắt đầu.");
+        if (LichHen.kiemTraLichDangChiemKhungGio(s, slot, skip))
+            throw new NghiepVuException("Khung giờ vừa được đặt. Vui lòng chọn giờ khác.");
+        if (LichHen.kiemTraGiaoNhau(s, patient, slot, skip))
+            throw new NghiepVuException("Người khám đã có lịch giao giờ.");
+    }
+}
