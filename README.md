@@ -4,7 +4,7 @@
 
 ## Chạy An Tâm lần đầu
 
-Trên Windows có .NET SDK 9, mở Docker Desktop ở chế độ Linux containers rồi chạy lần lượt ba lệnh bên dưới. WinForms chạy trên Windows. Docker chạy SQL Server 2022 và lưu dữ liệu trong volume riêng của An Tâm. [Cấu hình Compose](compose.yaml)
+Trên Windows, cần .NET SDK 10 từ phiên bản `10.0.400` để biên dịch và .NET Desktop Runtime 9 để chạy WinForms. Mở Docker Desktop ở chế độ Linux containers rồi chạy lần lượt ba lệnh bên dưới. Docker chạy SQL Server 2022 và lưu dữ liệu trong volume riêng của An Tâm. [Cấu hình SDK](global.json) · [Cấu hình Compose](compose.yaml)
 
 ```powershell
 .\Start-AnTam.ps1 -PrepareOnly
