@@ -29,7 +29,11 @@ Lệnh đầu chờ SQL Server sẵn sàng tại `127.0.0.1,14332`, tạo databa
 2. Đăng xuất và đăng nhập bằng `benhnhan`. Trong **Đặt lịch khám**, chọn cùng bác sĩ và ngày, bấm một giờ còn trống rồi xác nhận. Màn hình kết quả hiển thị mã lịch.
 3. Đăng xuất và đăng nhập lại bằng `benhnhan`. Mở **Lịch hẹn** để kiểm tra đúng mã lịch và giờ vừa đặt.
 
-Lệnh chạy bộ kiểm thử SQL và kiểm thử giao diện được ghi trong [hướng dẫn kỹ thuật](docs/huong-dan-ky-thuat.md#kiểm-thử).
+Để chạy bộ kiểm thử tích hợp SQL Server và kiểm thử giao diện WinForms, mở Docker Desktop rồi chạy lệnh sau trong thư mục chứa `AnTam.sln`.
+
+```powershell
+.\Start-AnTam.ps1 -Test
+```
 
 ## Cấu trúc dự án
 
@@ -40,9 +44,3 @@ Lệnh chạy bộ kiểm thử SQL và kiểm thử giao diện được ghi tr
 | [src/AnTam.Core](src/AnTam.Core) | Nghiệp vụ, kết nối SQL Server và lược đồ 14 bảng |
 | [tools/AnTam.Tools](tools/AnTam.Tools) | Khởi tạo database, cấp login Docker và xử lý nhắc lịch |
 | [tests](tests) | Kiểm thử tích hợp SQL Server và kiểm thử qua cửa sổ WinForms |
-| [docs](docs) | Thiết kế lớp, cơ sở dữ liệu, giao diện và ảnh minh họa |
-| [Quy tắc nghiệp vụ](rules/BUSINESS_RULES.md) | Các điều kiện xử lý tài khoản, lịch làm việc và lịch hẹn |
-
-## Tài liệu đồ án
-
-- [Chương 7 – Triển khai và kiểm thử](docs/chuong-7-trien-khai-va-kiem-thu.md)

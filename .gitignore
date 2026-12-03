@@ -18,37 +18,12 @@ artifacts/
 
 # Generated packages and temporary Office files
 /ClinicBooking-win-x64.zip
-/docs/docs.zip
 ~$*
 
 # Local Moodle submission and download archives
 /S6_Nhom01/
 /S6_Nhom01.zip
 
-# Superseded working copies of the report
-/docs/chuong-5-du-thao.md
-/docs/chuong-7-trien-khai-va-kiem-thu.docx
-
-# Retired ClinicBooking documentation and test evidence
-/docs/chuong-5.md
-/docs/design-flows.md
-/docs/design-symbols.md
-/docs/release-verification.md
-/docs/ui-design.md
-/docs/screens/
-/rules/ACCEPTANCE.md
-/rules/ARCHITECTURE.md
-/rules/CLASS_MAP.md
-/rules/CONTEXT.md
-/rules/DECISIONS.md
-/rules/DEMO.md
-/rules/DEPLOYMENT.md
-/rules/DESIGN_CONFORMANCE.md
-/rules/PROGRESS.md
-/rules/README.md
-/rules/SEQUENCE_COVERAGE.md
-/rules/TRACEABILITY.md
-/rules/UI_MAP.md
-/rules/rules.md
-/rules/tasks/
-/rules/references/S6_Nhom01_Lan04.docx
+# Local report materials and project notes
+/docs/
+/rules/
